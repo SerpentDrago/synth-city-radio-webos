@@ -6,6 +6,7 @@ import shutil
 import struct
 import tarfile
 import time
+import zipfile
 import zlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -217,12 +218,26 @@ def prepare_target(name: str, is_screensaver: bool) -> str:
     return dst
 
 
+def package_qml_zip(source_dir: str, out_zip: str) -> None:
+    os.makedirs(os.path.dirname(out_zip), exist_ok=True)
+    with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for fn in sorted(os.listdir(source_dir)):
+            full = os.path.join(source_dir, fn)
+            if os.path.isfile(full):
+                zf.write(full, arcname=f"synth-city-radio/{fn}")
+    print(f"Built {out_zip} ({os.path.getsize(out_zip):,} bytes)")
+
+
 def main() -> None:
     app_dir = prepare_target("app", is_screensaver=False)
     ss_dir = prepare_target("screensaver", is_screensaver=True)
 
     package_ipk(app_dir, os.path.join(DIST_DIR, "com.synthcityradio.app_1.0.0_all.ipk"))
     package_ipk(ss_dir, os.path.join(DIST_DIR, "com.synthcityradio.screensaver_1.0.0_all.ipk"))
+    package_qml_zip(
+        os.path.join(ROOT, "qml-screensaver"),
+        os.path.join(DIST_DIR, "synth-city-radio-qml-screensaver.zip"),
+    )
 
 
 if __name__ == "__main__":

@@ -4,10 +4,17 @@ LG webOS TV application and ambient screensaver based on the fullscreen **Radio 
 
 ## Compiled Packages
 
-Pre-built `.ipk` packages are available in [`dist/`](dist/):
+Pre-built packages are available in [`dist/`](dist/):
 
-- **webOS App:** `dist/com.synthcityradio.app_1.0.0_all.ipk` (`com.synthcityradio.app`)
-- **webOS Screensaver:** `dist/com.synthcityradio.screensaver_1.0.0_all.ipk` (`com.synthcityradio.screensaver`)
+- **webOS App (`.ipk`):** `dist/com.synthcityradio.app_1.0.0_all.ipk` (`com.synthcityradio.app`)
+- **webOS Screensaver (`.ipk`):** `dist/com.synthcityradio.screensaver_1.0.0_all.ipk` (`com.synthcityradio.screensaver`)
+- **Glasshouse QML Screensaver (`.zip`):** `dist/synth-city-radio-qml-screensaver.zip`
+
+### Install in Glasshouse (Screensavers Tab)
+Paste this direct `.zip` URL into Glasshouse's **Install from a GitHub link or .zip URL** box:
+```text
+https://github.com/SerpentDrago/synth-city-radio-webos/raw/main/dist/synth-city-radio-qml-screensaver.zip
+```
 
 ## Features
 
