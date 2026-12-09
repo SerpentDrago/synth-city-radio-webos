@@ -294,9 +294,10 @@
         '  </div>' +
         '</div>';
       screen.appendChild(dockShell);
+    }
 
-      var settingsBackdrop = document.createElement('div');
-      settingsBackdrop.className = 'settings-backdrop hidden';
+    var settingsBackdrop = document.createElement('div');
+    settingsBackdrop.className = 'settings-backdrop hidden';
       settingsBackdrop.id = 'settings-modal';
       settingsBackdrop.innerHTML =
         '<div class="settings-modal" role="dialog" aria-label="Settings">' +
@@ -353,7 +354,6 @@
         '  </div>' +
         '</div>';
       screen.appendChild(settingsBackdrop);
-    }
 
     var dimOverlay = document.createElement('div');
     dimOverlay.className = 'idle-dim-overlay';
@@ -425,11 +425,8 @@
   };
 
   SynthCityViews.prototype.bindEvents = function () {
-    if (this.isScreensaver) return;
-
     var self = this;
 
-    this.els.btnSources.addEventListener('click', function () { self.openSettings(); });
     this.els.btnSettingsClose.addEventListener('click', function () { self.closeSettings(); });
     this.els.btnSettingsSave.addEventListener('click', function () { self.saveAndApplySettings(); });
     this.els.toggleScr.addEventListener('click', function () { self.toggleDraftSource('scr'); });
@@ -438,6 +435,10 @@
     this.els.togglePixabay.addEventListener('click', function () { self.toggleDraftSource('pixabay'); });
     this.els.btnInterval.addEventListener('click', function () { self.cycleDraftInterval(); });
     this.els.toggleVisualizer.addEventListener('click', function () { self.toggleDraftVisualizer(); });
+
+    if (this.isScreensaver) return;
+
+    this.els.btnSources.addEventListener('click', function () { self.openSettings(); });
     this.els.btnToggleDock.addEventListener('click', function () { self.toggleDock(); });
     this.els.btnDockHandle.addEventListener('click', function () { self.toggleDock(); });
     this.els.btnExit.addEventListener('click', function () { exitWebOS(); });
@@ -460,13 +461,14 @@
     var startX = null;
     var startY = null;
     var self = this;
+    var SETTINGS_KEYS = [123, 403, 404, 405, 406, 457, 1001, 18, 82, 93];
 
     setTimeout(function () {
       ready = true;
     }, 2000);
 
     function onDismiss() {
-      if (!ready) return;
+      if (!ready || self.state.settingsOpen) return;
       if (self.audio) {
         try {
           self.audio.pause();
@@ -477,12 +479,25 @@
       exitWebOS();
     }
 
-    global.addEventListener('keydown', onDismiss, true);
+    global.addEventListener('keydown', function (e) {
+      var code = e.keyCode || e.which;
+      if (self.state.settingsOpen) {
+        self.handleKeyDown(e);
+        return;
+      }
+      if (SETTINGS_KEYS.indexOf(code) >= 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        self.openSettings();
+        return;
+      }
+      onDismiss();
+    }, true);
     global.addEventListener('mousedown', onDismiss, true);
     global.addEventListener('touchstart', onDismiss, true);
     global.addEventListener('wheel', onDismiss, true);
     global.addEventListener('mousemove', function (e) {
-      if (!ready) return;
+      if (!ready || self.state.settingsOpen) return;
       if (startX === null) {
         startX = e.clientX;
         startY = e.clientY;
