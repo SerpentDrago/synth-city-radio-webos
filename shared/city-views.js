@@ -49,23 +49,33 @@
   ];
 
   var INTERVAL_OPTIONS = [8, 12, 20, 30, 60, 120];
+  var VIZ_STYLES = ['orb', 'sun', 'bars', 'off'];
+  var VIZ_LABELS = { orb: 'Neon Orb', sun: 'Synth Sun', bars: 'Retro Bars', off: 'Off' };
 
   function loadSettings() {
     var defaults = {
       sources: { scr: true, pexels: true, unsplash: true, pixabay: false },
       keys: { pexels: '', unsplash: '', pixabay: '' },
       intervalSec: 12,
-      visualizer: true
+      visualizerStyle: 'orb',
+      volume: 0.85,
+      muted: false
     };
     try {
       var raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return defaults;
       var parsed = JSON.parse(raw);
+      var vizStyle = parsed.visualizerStyle;
+      if (!vizStyle) {
+        vizStyle = parsed.visualizer === false ? 'off' : 'orb';
+      }
       return {
         sources: Object.assign({}, defaults.sources, parsed.sources || {}),
         keys: Object.assign({}, defaults.keys, parsed.keys || {}),
         intervalSec: typeof parsed.intervalSec === 'number' ? parsed.intervalSec : defaults.intervalSec,
-        visualizer: typeof parsed.visualizer === 'boolean' ? parsed.visualizer : defaults.visualizer
+        visualizerStyle: VIZ_STYLES.indexOf(vizStyle) >= 0 ? vizStyle : 'orb',
+        volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : defaults.volume,
+        muted: typeof parsed.muted === 'boolean' ? parsed.muted : defaults.muted
       };
     } catch (e) {
       return defaults;
@@ -118,6 +128,7 @@
     this.mode = (options && options.mode) || 'app';
     this.isScreensaver = this.mode === 'screensaver';
 
+    var initialSettings = loadSettings();
     this.state = {
       photos: [],
       index: 0,
@@ -126,10 +137,10 @@
       order: 'random',
       dockCollapsed: false,
       settingsOpen: false,
-      settings: loadSettings(),
+      settings: initialSettings,
       radioPlaying: false,
-      muted: false,
-      volume: 0.85,
+      muted: initialSettings.muted,
+      volume: initialSettings.volume,
       kenDirection: true,
       seed: String(Date.now()),
       lastBackPress: 0,
@@ -168,6 +179,7 @@
       this.focusFirstControl();
       this.preventScreensaver();
       this.startIdleDimWatcher();
+      this.syncVolumeUI();
     } else {
       this.bindScreensaverExit();
     }
@@ -331,8 +343,8 @@
         '    </div>' +
         '    <div class="source-row">' +
         '      <div class="source-row-top">' +
-        '        <div class="source-info"><span class="source-name">Beat Visualizer</span><span class="source-desc">Circular audio spectrum in bottom-right</span></div>' +
-        '        <button type="button" class="glass-btn" id="toggle-visualizer" data-modal-focusable="true">ON</button>' +
+        '        <div class="source-info"><span class="source-name">Beat Visualizer</span><span class="source-desc">Choose style: Neon Orb, Synth Sun, Retro Bars, or Off</span></div>' +
+        '        <button type="button" class="glass-btn" id="toggle-visualizer" data-modal-focusable="true">Neon Orb</button>' +
         '      </div>' +
         '    </div>' +
         '  </div>' +
@@ -534,7 +546,9 @@
 
   SynthCityViews.prototype.toggleDraftVisualizer = function () {
     if (!this.draftSettings) return;
-    this.draftSettings.visualizer = !this.draftSettings.visualizer;
+    var cur = this.draftSettings.visualizerStyle || 'orb';
+    var idx = VIZ_STYLES.indexOf(cur);
+    this.draftSettings.visualizerStyle = VIZ_STYLES[(idx + 1) % VIZ_STYLES.length];
     this.renderSettingsUI();
   };
 
@@ -561,9 +575,9 @@
       this.els.btnInterval.textContent = (this.draftSettings.intervalSec || 12) + 's';
     }
     if (this.els.toggleVisualizer) {
-      var vizOn = this.draftSettings.visualizer !== false;
-      this.els.toggleVisualizer.textContent = vizOn ? 'ON' : 'OFF';
-      this.els.toggleVisualizer.classList.toggle('toggle-on', vizOn);
+      var vizStyle = this.draftSettings.visualizerStyle || 'orb';
+      this.els.toggleVisualizer.textContent = VIZ_LABELS[vizStyle] || 'Neon Orb';
+      this.els.toggleVisualizer.classList.toggle('toggle-on', vizStyle !== 'off');
     }
   };
 
@@ -1163,7 +1177,8 @@
   };
 
   SynthCityViews.prototype.syncVisualizerState = function () {
-    var enabled = !this.state.settings || this.state.settings.visualizer !== false;
+    var style = (this.state.settings && this.state.settings.visualizerStyle) || 'orb';
+    var enabled = style !== 'off';
     if (this.els.vizCanvas) {
       this.els.vizCanvas.classList.toggle('hidden', !enabled);
     }
@@ -1184,16 +1199,15 @@
     var self = this;
     var bars = 64;
     var smoothBins = new Float32Array(bars);
+    var peaks = new Float32Array(32);
     var bassSmooth = 0;
 
     function barColor(t) {
-      // t in [0..1] from top (0) -> sides (0.5) -> bottom (1)
       if (t < 0.5) {
         var k = t * 2;
         var r = Math.round(36 + (92 - 36) * k);
         var g = Math.round(242 + (108 - 242) * k);
-        var b = 255;
-        return 'rgb(' + r + ',' + g + ',' + b + ')';
+        return 'rgb(' + r + ',' + g + ',255)';
       }
       var k2 = (t - 0.5) * 2;
       var r2 = Math.round(92 + (255 - 92) * k2);
@@ -1202,7 +1216,190 @@
       return 'rgb(' + r2 + ',' + g2 + ',' + b2 + ')';
     }
 
+    function drawOrb(w, h, cx, cy, ts, hasLiveAudio) {
+      var orbRadius = 40 + bassSmooth * 32;
+      var orbGrad = ctx.createRadialGradient(cx, cy - orbRadius * 0.25, 4, cx, cy, orbRadius);
+      orbGrad.addColorStop(0, 'rgba(255, 75, 165, 0.92)');
+      orbGrad.addColorStop(0.65, 'rgba(130, 80, 255, 0.65)');
+      orbGrad.addColorStop(1, 'rgba(24, 214, 255, 0.95)');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbRadius, 0, Math.PI * 2);
+      ctx.fillStyle = orbGrad;
+      ctx.shadowColor = 'rgba(24, 214, 255, 0.85)';
+      ctx.shadowBlur = 22 + bassSmooth * 24;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(179, 237, 252, 0.95)';
+      ctx.stroke();
+      ctx.restore();
+
+      var ringRadius = 80 + bassSmooth * 18;
+      var maxBarLen = 96;
+      var half = bars / 2;
+
+      for (var j = 0; j < bars; j++) {
+        var symIdx = j <= half ? j : bars - j;
+        var norm = 0;
+        if (hasLiveAudio) {
+          var binIdx = Math.min(self.freqData.length - 1, Math.floor((symIdx / half) * (self.freqData.length * 0.72)));
+          norm = Math.min(1, Math.pow(self.freqData[binIdx] / 255, 1.15) * 1.35);
+        } else {
+          var tWave = (ts || 0) * 0.0055;
+          norm = self.state.radioPlaying
+            ? (0.22 + 0.55 * Math.abs(Math.sin(tWave + symIdx * 0.28)) * (0.65 + bassSmooth))
+            : (0.08 + 0.05 * Math.sin(tWave * 0.5 + symIdx * 0.3));
+        }
+
+        smoothBins[j] = smoothBins[j] * 0.45 + norm * 0.55;
+        var len = 8 + smoothBins[j] * maxBarLen;
+
+        var angle = -Math.PI / 2 + (j / bars) * Math.PI * 2;
+        var x1 = cx + Math.cos(angle) * ringRadius;
+        var y1 = cy + Math.sin(angle) * ringRadius;
+        var x2 = cx + Math.cos(angle) * (ringRadius + len);
+        var y2 = cy + Math.sin(angle) * (ringRadius + len);
+
+        var verticalT = (Math.sin(angle) + 1) / 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = 4.6;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = barColor(verticalT);
+        ctx.stroke();
+      }
+    }
+
+    function drawSun(w, h, cx, cy, ts, hasLiveAudio) {
+      var horizonY = cy + 36;
+      var sunR = 112 + bassSmooth * 24;
+
+      // Retro Outrun Sun clipped above horizon with horizontal scanline cutouts
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, horizonY);
+      ctx.clip();
+
+      var sunGrad = ctx.createLinearGradient(cx, horizonY - sunR * 1.4, cx, horizonY);
+      sunGrad.addColorStop(0, '#ffe066');
+      sunGrad.addColorStop(0.45, '#ff5e9c');
+      sunGrad.addColorStop(1, '#9d4edd');
+
+      ctx.beginPath();
+      ctx.arc(cx, horizonY - 14, sunR, 0, Math.PI * 2);
+      ctx.fillStyle = sunGrad;
+      ctx.shadowColor = 'rgba(255, 62, 165, 0.8)';
+      ctx.shadowBlur = 24 + bassSmooth * 24;
+      ctx.fill();
+
+      // Scanline cutouts
+      ctx.shadowBlur = 0;
+      ctx.globalCompositeOperation = 'destination-out';
+      for (var s = 0; s < 6; s++) {
+        var cutY = horizonY - 12 - s * 16;
+        var cutH = 3 + (5 - s) * 1.1;
+        ctx.fillRect(cx - sunR - 10, cutY, sunR * 2 + 20, cutH);
+      }
+      ctx.restore();
+
+      // Horizon glow line + perspective neon grid
+      ctx.save();
+      ctx.strokeStyle = 'rgba(24, 214, 255, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = 'rgba(24, 214, 255, 0.9)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(24, horizonY);
+      ctx.lineTo(w - 24, horizonY);
+      ctx.stroke();
+
+      // Perspective radiating grid lines
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(255, 62, 165, 0.65)';
+      for (var g = -5; g <= 5; g++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + g * 18, horizonY);
+        ctx.lineTo(cx + g * 58, h - 20);
+        ctx.stroke();
+      }
+      var scroll = ((ts || 0) * 0.04) % 1;
+      for (var r = 0; r < 5; r++) {
+        var t = (r + scroll) / 5;
+        var gy = horizonY + Math.pow(t, 1.7) * (h - 24 - horizonY);
+        ctx.beginPath();
+        ctx.moveTo(24, gy);
+        ctx.lineTo(w - 24, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Beat spectrum mountains along the horizon
+      var cols = 32;
+      var span = w - 56;
+      var step = span / cols;
+      for (var b = 0; b < cols; b++) {
+        var norm = 0;
+        if (hasLiveAudio) {
+          var bi = Math.min(self.freqData.length - 1, Math.floor((b / cols) * (self.freqData.length * 0.75)));
+          norm = Math.min(1, Math.pow(self.freqData[bi] / 255, 1.1) * 1.35);
+        } else {
+          var tw = (ts || 0) * 0.0055;
+          norm = self.state.radioPlaying ? (0.2 + 0.55 * Math.abs(Math.sin(tw + b * 0.35)) * (0.6 + bassSmooth)) : 0.08;
+        }
+        smoothBins[b] = smoothBins[b] * 0.45 + norm * 0.55;
+        var bh = 6 + smoothBins[b] * 68;
+        var bx = 28 + b * step;
+        ctx.fillStyle = b % 2 === 0 ? 'rgba(24, 214, 255, 0.92)' : 'rgba(255, 62, 165, 0.92)';
+        ctx.fillRect(bx, horizonY - bh, step - 3, bh);
+      }
+    }
+
+    function drawBars(w, h, ts, hasLiveAudio) {
+      var cols = 28;
+      var padX = 28;
+      var baseY = h - 36;
+      var maxH = h - 90;
+      var step = (w - padX * 2) / cols;
+      var barW = step - 4;
+
+      var grad = ctx.createLinearGradient(0, baseY - maxH, 0, baseY);
+      grad.addColorStop(0, '#24f2ff');
+      grad.addColorStop(0.5, '#8c4fff');
+      grad.addColorStop(1, '#ff3ea5');
+
+      for (var i = 0; i < cols; i++) {
+        var norm = 0;
+        if (hasLiveAudio) {
+          var bi = Math.min(self.freqData.length - 1, Math.floor((i / cols) * (self.freqData.length * 0.78)));
+          norm = Math.min(1, Math.pow(self.freqData[bi] / 255, 1.1) * 1.4);
+        } else {
+          var tw = (ts || 0) * 0.006;
+          norm = self.state.radioPlaying ? (0.2 + 0.6 * Math.abs(Math.sin(tw + i * 0.32)) * (0.65 + bassSmooth)) : 0.08;
+        }
+        smoothBins[i] = smoothBins[i] * 0.42 + norm * 0.58;
+        if (smoothBins[i] > peaks[i]) peaks[i] = smoothBins[i];
+        else peaks[i] = Math.max(0, peaks[i] - 0.015);
+
+        var bh = 8 + smoothBins[i] * maxH;
+        var bx = padX + i * step;
+
+        ctx.save();
+        ctx.fillStyle = grad;
+        ctx.shadowColor = 'rgba(24, 214, 255, 0.55)';
+        ctx.shadowBlur = 10;
+        ctx.fillRect(bx, baseY - bh, barW, bh);
+
+        var peakY = baseY - (8 + peaks[i] * maxH) - 5;
+        ctx.fillStyle = '#eff7ff';
+        ctx.fillRect(bx, peakY, barW, 3);
+        ctx.restore();
+      }
+    }
+
     function draw(ts) {
+      var style = (self.state.settings && self.state.settings.visualizerStyle) || 'orb';
       var w = canvas.width;
       var h = canvas.height;
       var cx = w / 2;
@@ -1229,62 +1426,12 @@
       }
       bassSmooth = bassSmooth * 0.55 + bass * 0.45;
 
-      // Inner glowing beat orb (throbs visibly with kick)
-      var orbRadius = 40 + bassSmooth * 32;
-      var orbGrad = ctx.createRadialGradient(cx, cy - orbRadius * 0.25, 4, cx, cy, orbRadius);
-      orbGrad.addColorStop(0, 'rgba(255, 75, 165, 0.92)');
-      orbGrad.addColorStop(0.65, 'rgba(130, 80, 255, 0.65)');
-      orbGrad.addColorStop(1, 'rgba(24, 214, 255, 0.95)');
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, orbRadius, 0, Math.PI * 2);
-      ctx.fillStyle = orbGrad;
-      ctx.shadowColor = 'rgba(24, 214, 255, 0.85)';
-      ctx.shadowBlur = 22 + bassSmooth * 24;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(179, 237, 252, 0.95)';
-      ctx.stroke();
-      ctx.restore();
-
-      // Radial spectrum bars
-      var ringRadius = 80 + bassSmooth * 18;
-      var maxBarLen = 96;
-      var half = bars / 2;
-
-      for (var j = 0; j < bars; j++) {
-        // Mirror left/right symmetrically around vertical axis
-        var symIdx = j <= half ? j : bars - j;
-        var norm = 0;
-        if (hasLiveAudio) {
-          var binIdx = Math.min(self.freqData.length - 1, Math.floor((symIdx / half) * (self.freqData.length * 0.72)));
-          norm = Math.min(1, Math.pow(self.freqData[binIdx] / 255, 1.15) * 1.35);
-        } else {
-          var tWave = (ts || 0) * 0.0055;
-          norm = self.state.radioPlaying
-            ? (0.22 + 0.55 * Math.abs(Math.sin(tWave + symIdx * 0.28)) * (0.65 + bassSmooth))
-            : (0.08 + 0.05 * Math.sin(tWave * 0.5 + symIdx * 0.3));
-        }
-
-        smoothBins[j] = smoothBins[j] * 0.45 + norm * 0.55;
-        var len = 8 + smoothBins[j] * maxBarLen;
-
-        // Angle 0 at top (-PI/2)
-        var angle = -Math.PI / 2 + (j / bars) * Math.PI * 2;
-        var x1 = cx + Math.cos(angle) * ringRadius;
-        var y1 = cy + Math.sin(angle) * ringRadius;
-        var x2 = cx + Math.cos(angle) * (ringRadius + len);
-        var y2 = cy + Math.sin(angle) * (ringRadius + len);
-
-        var verticalT = (Math.sin(angle) + 1) / 2; // 0 at top, 1 at bottom
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.lineWidth = 4.6;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = barColor(verticalT);
-        ctx.stroke();
+      if (style === 'sun') {
+        drawSun(w, h, cx, cy, ts, hasLiveAudio);
+      } else if (style === 'bars') {
+        drawBars(w, h, ts, hasLiveAudio);
+      } else {
+        drawOrb(w, h, cx, cy, ts, hasLiveAudio);
       }
 
       self.timers.vizRaf = requestAnimationFrame(draw);
@@ -1352,13 +1499,23 @@
       '<span>' + (this.state.radioPlaying ? 'Pause radio' : 'Play radio') + '</span>';
   };
 
+  SynthCityViews.prototype.syncVolumeUI = function () {
+    if (this.els.btnMute) {
+      this.els.btnMute.innerHTML = createSvgIcon((this.state.muted || this.state.volume === 0) ? 'volMute' : 'volOn');
+    }
+    if (this.els.volLabel) {
+      this.els.volLabel.textContent = this.state.muted ? 'MUTE' : Math.round(this.state.volume * 100) + '%';
+    }
+  };
+
   SynthCityViews.prototype.toggleMute = function () {
     this.state.muted = !this.state.muted;
     if (this.audio) {
       this.audio.volume = this.state.muted ? 0 : this.state.volume;
     }
-    this.els.btnMute.innerHTML = createSvgIcon(this.state.muted ? 'volMute' : 'volOn');
-    this.els.volLabel.textContent = this.state.muted ? 'MUTE' : Math.round(this.state.volume * 100) + '%';
+    this.state.settings.muted = this.state.muted;
+    saveSettings(this.state.settings);
+    this.syncVolumeUI();
   };
 
   SynthCityViews.prototype.adjustVolume = function (delta) {
@@ -1367,8 +1524,10 @@
     if (this.audio) {
       this.audio.volume = this.state.volume;
     }
-    this.els.btnMute.innerHTML = createSvgIcon(this.state.volume === 0 ? 'volMute' : 'volOn');
-    this.els.volLabel.textContent = Math.round(this.state.volume * 100) + '%';
+    this.state.settings.volume = this.state.volume;
+    this.state.settings.muted = false;
+    saveSettings(this.state.settings);
+    this.syncVolumeUI();
   };
 
   /* AzuraCast Now Playing (SSE + REST Fallback) */
