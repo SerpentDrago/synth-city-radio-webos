@@ -198,7 +198,7 @@
       var topActions = document.createElement('div');
       topActions.className = 'top-actions';
       topActions.innerHTML =
-        '<button type="button" class="glass-btn" id="btn-sources" data-focusable="true">Sources</button>' +
+        '<button type="button" class="glass-btn" id="btn-sources" data-focusable="true">Settings</button>' +
         '<button type="button" class="glass-btn" id="btn-toggle-dock" data-focusable="true">Hide Dock</button>' +
         '<button type="button" class="glass-btn" id="btn-exit-app" data-focusable="true">Exit</button>';
       topBar.appendChild(topActions);
@@ -216,8 +216,8 @@
     var vizCanvas = document.createElement('canvas');
     vizCanvas.className = 'beat-visualizer';
     vizCanvas.id = 'beat-visualizer';
-    vizCanvas.width = 220;
-    vizCanvas.height = 220;
+    vizCanvas.width = 400;
+    vizCanvas.height = 400;
 
     screen.appendChild(stage);
     screen.appendChild(scrimTop);
@@ -286,11 +286,11 @@
       settingsBackdrop.className = 'settings-backdrop hidden';
       settingsBackdrop.id = 'settings-modal';
       settingsBackdrop.innerHTML =
-        '<div class="settings-modal" role="dialog" aria-label="Background Sources">' +
+        '<div class="settings-modal" role="dialog" aria-label="Settings">' +
         '  <div class="settings-header">' +
         '    <div>' +
-        '      <h2 class="settings-title">Background Sources</h2>' +
-        '      <p class="settings-subtitle">Toggle which photo sources appear in the slideshow</p>' +
+        '      <h2 class="settings-title">Settings</h2>' +
+        '      <p class="settings-subtitle">Background sources, slideshow interval, and visualizer</p>' +
         '    </div>' +
         '    <button type="button" class="glass-btn" id="btn-settings-close" data-modal-focusable="true">Close</button>' +
         '  </div>' +
@@ -1083,12 +1083,17 @@
       var src = ctx.createMediaElementSource(audio);
       var analyser = ctx.createAnalyser();
       analyser.fftSize = 128;
-      analyser.smoothingTimeConstant = 0.78;
+      analyser.smoothingTimeConstant = 0.55;
       src.connect(analyser);
       analyser.connect(ctx.destination);
       this.audioCtx = ctx;
       this.analyser = analyser;
       this.freqData = new Uint8Array(analyser.frequencyBinCount);
+      audio.addEventListener('playing', function () {
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(function () {});
+        }
+      });
     } catch (e) {}
   };
 
@@ -1152,33 +1157,35 @@
       }
 
       if (!hasLiveAudio) {
-        var phase = (ts || 0) * 0.0042;
-        bass = self.state.radioPlaying ? (0.28 + 0.22 * Math.pow(Math.max(0, Math.sin(phase)), 3)) : 0.08;
+        var phase = (ts || 0) * 0.0046;
+        bass = self.state.radioPlaying ? (0.3 + 0.45 * Math.pow(Math.max(0, Math.sin(phase)), 4)) : 0.06;
+      } else {
+        bass = Math.min(1, Math.pow(bass, 1.2) * 1.55);
       }
-      bassSmooth = bassSmooth * 0.72 + bass * 0.28;
+      bassSmooth = bassSmooth * 0.55 + bass * 0.45;
 
-      // Inner glowing beat orb
-      var orbRadius = 26 + bassSmooth * 11;
-      var orbGrad = ctx.createRadialGradient(cx, cy - orbRadius * 0.25, 2, cx, cy, orbRadius);
-      orbGrad.addColorStop(0, 'rgba(255, 75, 165, 0.85)');
-      orbGrad.addColorStop(0.65, 'rgba(130, 80, 255, 0.55)');
-      orbGrad.addColorStop(1, 'rgba(24, 214, 255, 0.9)');
+      // Inner glowing beat orb (throbs visibly with kick)
+      var orbRadius = 40 + bassSmooth * 32;
+      var orbGrad = ctx.createRadialGradient(cx, cy - orbRadius * 0.25, 4, cx, cy, orbRadius);
+      orbGrad.addColorStop(0, 'rgba(255, 75, 165, 0.92)');
+      orbGrad.addColorStop(0.65, 'rgba(130, 80, 255, 0.65)');
+      orbGrad.addColorStop(1, 'rgba(24, 214, 255, 0.95)');
 
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, orbRadius, 0, Math.PI * 2);
       ctx.fillStyle = orbGrad;
-      ctx.shadowColor = 'rgba(24, 214, 255, 0.75)';
-      ctx.shadowBlur = 14 + bassSmooth * 10;
+      ctx.shadowColor = 'rgba(24, 214, 255, 0.85)';
+      ctx.shadowBlur = 22 + bassSmooth * 24;
       ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(179, 237, 252, 0.9)';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(179, 237, 252, 0.95)';
       ctx.stroke();
       ctx.restore();
 
       // Radial spectrum bars
-      var ringRadius = 46 + bassSmooth * 5;
-      var maxBarLen = 46;
+      var ringRadius = 80 + bassSmooth * 18;
+      var maxBarLen = 96;
       var half = bars / 2;
 
       for (var j = 0; j < bars; j++) {
@@ -1186,17 +1193,17 @@
         var symIdx = j <= half ? j : bars - j;
         var norm = 0;
         if (hasLiveAudio) {
-          var binIdx = Math.min(self.freqData.length - 1, Math.floor((symIdx / half) * (self.freqData.length * 0.75)));
-          norm = self.freqData[binIdx] / 255;
+          var binIdx = Math.min(self.freqData.length - 1, Math.floor((symIdx / half) * (self.freqData.length * 0.72)));
+          norm = Math.min(1, Math.pow(self.freqData[binIdx] / 255, 1.15) * 1.35);
         } else {
-          var tWave = (ts || 0) * 0.005;
+          var tWave = (ts || 0) * 0.0055;
           norm = self.state.radioPlaying
-            ? (0.2 + 0.45 * Math.abs(Math.sin(tWave + symIdx * 0.28)) * (0.6 + bassSmooth))
-            : (0.1 + 0.06 * Math.sin(tWave * 0.5 + symIdx * 0.3));
+            ? (0.22 + 0.55 * Math.abs(Math.sin(tWave + symIdx * 0.28)) * (0.65 + bassSmooth))
+            : (0.08 + 0.05 * Math.sin(tWave * 0.5 + symIdx * 0.3));
         }
 
-        smoothBins[j] = smoothBins[j] * 0.65 + norm * 0.35;
-        var len = 5 + smoothBins[j] * maxBarLen;
+        smoothBins[j] = smoothBins[j] * 0.45 + norm * 0.55;
+        var len = 8 + smoothBins[j] * maxBarLen;
 
         // Angle 0 at top (-PI/2)
         var angle = -Math.PI / 2 + (j / bars) * Math.PI * 2;
@@ -1209,7 +1216,7 @@
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 4.6;
         ctx.lineCap = 'round';
         ctx.strokeStyle = barColor(verticalT);
         ctx.stroke();

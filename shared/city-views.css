@@ -725,21 +725,21 @@ body {
 /* Circular Beat Visualizer */
 .beat-visualizer {
   position: absolute;
-  right: 52px;
-  bottom: 245px;
-  width: 156px;
-  height: 156px;
+  right: 40px;
+  bottom: 235px;
+  width: 312px;
+  height: 312px;
   z-index: 16;
   pointer-events: none;
   transition: bottom 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.3s ease;
 }
 
 .cinema-screen.dock-collapsed .beat-visualizer {
-  bottom: 52px;
+  bottom: 40px;
 }
 
 .cinema-screen.screensaver-mode .beat-visualizer {
-  bottom: 162px;
+  bottom: 156px;
 }
 
 .beat-visualizer.hidden {
