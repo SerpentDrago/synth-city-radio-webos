@@ -1,0 +1,21 @@
+{
+  "id": "com.synthcityradio.screensaver",
+  "version": "1.0.0",
+  "vendor": "Synth City Radio",
+  "type": "web",
+  "main": "index.html",
+  "title": "Synth City Radio Screensaver",
+  "appDescription": "Ambient fullscreen Radio City Views screensaver for LG webOS TV.",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#030711",
+  "bgColor": "#030711",
+  "resolution": "1920x1080",
+  "transparent": false,
+  "noSplashOnLaunch": true,
+  "disableBackHistoryAPI": true,
+  "defaultWindowType": "screenSaver",
+  "screenSaverProperties": {
+    "preferredType": 3
+  }
+}

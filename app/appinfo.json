@@ -1,0 +1,18 @@
+{
+  "id": "com.synthcityradio.app",
+  "version": "1.0.0",
+  "vendor": "Synth City Radio",
+  "type": "web",
+  "main": "index.html",
+  "title": "Synth City Radio",
+  "appDescription": "Radio & City Views — Fullscreen community cityscape slideshow with live 24/7 Synth City Radio stream.",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "splashBackground": "splash.png",
+  "iconColor": "#030711",
+  "bgColor": "#030711",
+  "resolution": "1920x1080",
+  "transparent": false,
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": true
+}
