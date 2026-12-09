@@ -1,0 +1,9 @@
+{
+  "manifest": 1,
+  "name": "Synth City Radio",
+  "description": "Fullscreen synthwave & cityscape views with live Synth City Radio Now Playing and neon beat visualizer.",
+  "author": "SerpentDrago",
+  "version": "1.0.0",
+  "main": "main.qml",
+  "uses": ["level"]
+}
