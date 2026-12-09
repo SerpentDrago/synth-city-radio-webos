@@ -19,7 +19,7 @@ WebOSWindow {
     color: "black"
 
     property int level: __TVWEB_LEVEL__
-    property real brightnessFactor: Math.max(0.22, Math.min(1.0, level / 100.0))
+    property real brightnessFactor: level > 0 ? 0.85 : 0.45
 
     property int slideIndex: 0
     property bool useLayerA: true
@@ -91,7 +91,7 @@ WebOSWindow {
         fetchNowPlaying();
         try {
             Qt.createQmlObject(
-                'import QtMultimedia 5.0; Audio { source: "https://a5.asurahosting.com/listen/synth_city_radio/radio.mp3"; autoPlay: true; volume: 0.75 }',
+                'import QtMultimedia 5.0; Audio { source: "https://a5.asurahosting.com/listen/synth_city_radio/radio.mp3"; autoPlay: true; volume: 0.35 }',
                 win,
                 "radioAudio"
             );
