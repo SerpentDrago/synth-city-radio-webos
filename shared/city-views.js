@@ -48,10 +48,14 @@
     { id: 'un-15', url: 'https://images.unsplash.com/photo-1561964334-c10a1db1b6c4?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Artemis Faul', title: 'Night Building Clock' }
   ];
 
+  var INTERVAL_OPTIONS = [8, 12, 20, 30, 60, 120];
+
   function loadSettings() {
     var defaults = {
       sources: { scr: true, pexels: true, unsplash: true, pixabay: false },
-      keys: { pexels: '', unsplash: '', pixabay: '' }
+      keys: { pexels: '', unsplash: '', pixabay: '' },
+      intervalSec: 12,
+      visualizer: true
     };
     try {
       var raw = localStorage.getItem(SETTINGS_KEY);
@@ -59,7 +63,9 @@
       var parsed = JSON.parse(raw);
       return {
         sources: Object.assign({}, defaults.sources, parsed.sources || {}),
-        keys: Object.assign({}, defaults.keys, parsed.keys || {})
+        keys: Object.assign({}, defaults.keys, parsed.keys || {}),
+        intervalSec: typeof parsed.intervalSec === 'number' ? parsed.intervalSec : defaults.intervalSec,
+        visualizer: typeof parsed.visualizer === 'boolean' ? parsed.visualizer : defaults.visualizer
       };
     } catch (e) {
       return defaults;
@@ -140,6 +146,9 @@
 
     this.sse = null;
     this.audio = null;
+    this.audioCtx = null;
+    this.analyser = null;
+    this.freqData = null;
     this.preloadCache = new Map();
     this.activeLayer = null;
     this.els = {};
@@ -151,6 +160,7 @@
     this.fetchFrames(true);
     this.startNowPlaying();
     this.startRadioOnLaunch();
+    this.syncVisualizerState();
 
     if (!this.isScreensaver) {
       this.fetchBannerFeed();
@@ -203,11 +213,18 @@
       '<div class="caption-credit" id="cap-credit">Connecting to City Frames...</div>' +
       '<div class="caption-text" id="cap-text"></div>';
 
+    var vizCanvas = document.createElement('canvas');
+    vizCanvas.className = 'beat-visualizer';
+    vizCanvas.id = 'beat-visualizer';
+    vizCanvas.width = 220;
+    vizCanvas.height = 220;
+
     screen.appendChild(stage);
     screen.appendChild(scrimTop);
     screen.appendChild(scrimBottom);
     screen.appendChild(topBar);
     screen.appendChild(caption);
+    screen.appendChild(vizCanvas);
 
     if (this.isScreensaver) {
       var ssPill = document.createElement('div');
@@ -305,6 +322,18 @@
         '      </div>' +
         '      <input type="text" class="source-key-input" id="key-pixabay" placeholder="Pixabay API Key (pixabay.com/api/docs)" data-modal-focusable="true" />' +
         '    </div>' +
+        '    <div class="source-row">' +
+        '      <div class="source-row-top">' +
+        '        <div class="source-info"><span class="source-name">Background Interval</span><span class="source-desc">Time between background transitions</span></div>' +
+        '        <button type="button" class="glass-btn" id="btn-interval" data-modal-focusable="true">12s</button>' +
+        '      </div>' +
+        '    </div>' +
+        '    <div class="source-row">' +
+        '      <div class="source-row-top">' +
+        '        <div class="source-info"><span class="source-name">Beat Visualizer</span><span class="source-desc">Circular audio spectrum in bottom-right</span></div>' +
+        '        <button type="button" class="glass-btn" id="toggle-visualizer" data-modal-focusable="true">ON</button>' +
+        '      </div>' +
+        '    </div>' +
         '  </div>' +
         '  <div class="settings-footer">' +
         '    <button type="button" class="glass-btn primary" id="btn-settings-save" data-modal-focusable="true">Save &amp; Apply</button>' +
@@ -347,6 +376,9 @@
       keyPexels: document.getElementById('key-pexels'),
       keyUnsplash: document.getElementById('key-unsplash'),
       keyPixabay: document.getElementById('key-pixabay'),
+      btnInterval: document.getElementById('btn-interval'),
+      toggleVisualizer: document.getElementById('toggle-visualizer'),
+      vizCanvas: vizCanvas,
       btnSlideToggle: document.getElementById('btn-slide-toggle'),
       btnPrev: document.getElementById('btn-prev'),
       btnNext: document.getElementById('btn-next'),
@@ -388,6 +420,8 @@
     this.els.togglePexels.addEventListener('click', function () { self.toggleDraftSource('pexels'); });
     this.els.toggleUnsplash.addEventListener('click', function () { self.toggleDraftSource('unsplash'); });
     this.els.togglePixabay.addEventListener('click', function () { self.toggleDraftSource('pixabay'); });
+    this.els.btnInterval.addEventListener('click', function () { self.cycleDraftInterval(); });
+    this.els.toggleVisualizer.addEventListener('click', function () { self.toggleDraftVisualizer(); });
     this.els.btnToggleDock.addEventListener('click', function () { self.toggleDock(); });
     this.els.btnDockHandle.addEventListener('click', function () { self.toggleDock(); });
     this.els.btnExit.addEventListener('click', function () { exitWebOS(); });
@@ -487,6 +521,20 @@
     this.renderSettingsUI();
   };
 
+  SynthCityViews.prototype.cycleDraftInterval = function () {
+    if (!this.draftSettings) return;
+    var cur = this.draftSettings.intervalSec || 12;
+    var idx = INTERVAL_OPTIONS.indexOf(cur);
+    this.draftSettings.intervalSec = INTERVAL_OPTIONS[(idx + 1) % INTERVAL_OPTIONS.length];
+    this.renderSettingsUI();
+  };
+
+  SynthCityViews.prototype.toggleDraftVisualizer = function () {
+    if (!this.draftSettings) return;
+    this.draftSettings.visualizer = !this.draftSettings.visualizer;
+    this.renderSettingsUI();
+  };
+
   SynthCityViews.prototype.renderSettingsUI = function () {
     if (!this.draftSettings) return;
     var s = this.draftSettings.sources;
@@ -506,6 +554,14 @@
     if (this.els.keyPexels) this.els.keyPexels.value = this.draftSettings.keys.pexels || '';
     if (this.els.keyUnsplash) this.els.keyUnsplash.value = this.draftSettings.keys.unsplash || '';
     if (this.els.keyPixabay) this.els.keyPixabay.value = this.draftSettings.keys.pixabay || '';
+    if (this.els.btnInterval) {
+      this.els.btnInterval.textContent = (this.draftSettings.intervalSec || 12) + 's';
+    }
+    if (this.els.toggleVisualizer) {
+      var vizOn = this.draftSettings.visualizer !== false;
+      this.els.toggleVisualizer.textContent = vizOn ? 'ON' : 'OFF';
+      this.els.toggleVisualizer.classList.toggle('toggle-on', vizOn);
+    }
   };
 
   SynthCityViews.prototype.saveAndApplySettings = function () {
@@ -522,8 +578,9 @@
     this.state.settings = this.draftSettings;
     saveSettings(this.state.settings);
     this.closeSettings();
+    this.syncVisualizerState();
     this.fetchFrames(true);
-    this.showToast('Background sources updated');
+    this.showToast('Settings updated');
   };
 
   SynthCityViews.prototype.handleKeyDown = function (e) {
@@ -987,15 +1044,17 @@
     clearTimeout(this.timers.slide);
     if (!this.state.playingSlides || this.state.photos.length <= 1) return;
     var self = this;
+    var holdMs = ((this.state.settings && this.state.settings.intervalSec) || 12) * 1000;
     this.timers.slide = setTimeout(function () {
       self.stepSlide(1, false);
-    }, SLIDE_HOLD_MS);
+    }, holdMs);
   };
 
   /* Live Radio Audio */
   SynthCityViews.prototype.ensureAudio = function () {
     if (this.audio) return this.audio;
     var audio = new Audio();
+    audio.crossOrigin = 'anonymous';
     audio.preload = 'none';
     audio.volume = this.state.muted ? 0 : this.state.volume;
     var self = this;
@@ -1011,7 +1070,155 @@
       }
     });
     this.audio = audio;
+    this.setupAudioAnalyser(audio);
     return audio;
+  };
+
+  SynthCityViews.prototype.setupAudioAnalyser = function (audio) {
+    if (this.analyser) return;
+    try {
+      var AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var src = ctx.createMediaElementSource(audio);
+      var analyser = ctx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.78;
+      src.connect(analyser);
+      analyser.connect(ctx.destination);
+      this.audioCtx = ctx;
+      this.analyser = analyser;
+      this.freqData = new Uint8Array(analyser.frequencyBinCount);
+    } catch (e) {}
+  };
+
+  SynthCityViews.prototype.syncVisualizerState = function () {
+    var enabled = !this.state.settings || this.state.settings.visualizer !== false;
+    if (this.els.vizCanvas) {
+      this.els.vizCanvas.classList.toggle('hidden', !enabled);
+    }
+    if (enabled) {
+      this.startVisualizer();
+    } else if (this.timers.vizRaf) {
+      cancelAnimationFrame(this.timers.vizRaf);
+      this.timers.vizRaf = null;
+    }
+  };
+
+  SynthCityViews.prototype.startVisualizer = function () {
+    if (this.timers.vizRaf || !this.els.vizCanvas) return;
+    var canvas = this.els.vizCanvas;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var self = this;
+    var bars = 64;
+    var smoothBins = new Float32Array(bars);
+    var bassSmooth = 0;
+
+    function barColor(t) {
+      // t in [0..1] from top (0) -> sides (0.5) -> bottom (1)
+      if (t < 0.5) {
+        var k = t * 2;
+        var r = Math.round(36 + (92 - 36) * k);
+        var g = Math.round(242 + (108 - 242) * k);
+        var b = 255;
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+      }
+      var k2 = (t - 0.5) * 2;
+      var r2 = Math.round(92 + (255 - 92) * k2);
+      var g2 = Math.round(108 + (62 - 108) * k2);
+      var b2 = Math.round(255 + (165 - 255) * k2);
+      return 'rgb(' + r2 + ',' + g2 + ',' + b2 + ')';
+    }
+
+    function draw(ts) {
+      var w = canvas.width;
+      var h = canvas.height;
+      var cx = w / 2;
+      var cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      var hasLiveAudio = false;
+      var bass = 0;
+      if (self.analyser && self.freqData && self.state.radioPlaying && !self.state.muted) {
+        self.analyser.getByteFrequencyData(self.freqData);
+        var sum = 0;
+        for (var i = 0; i < self.freqData.length; i++) sum += self.freqData[i];
+        if (sum > 0) {
+          hasLiveAudio = true;
+          bass = (self.freqData[0] + self.freqData[1] + self.freqData[2] + self.freqData[3]) / (4 * 255);
+        }
+      }
+
+      if (!hasLiveAudio) {
+        var phase = (ts || 0) * 0.0042;
+        bass = self.state.radioPlaying ? (0.28 + 0.22 * Math.pow(Math.max(0, Math.sin(phase)), 3)) : 0.08;
+      }
+      bassSmooth = bassSmooth * 0.72 + bass * 0.28;
+
+      // Inner glowing beat orb
+      var orbRadius = 26 + bassSmooth * 11;
+      var orbGrad = ctx.createRadialGradient(cx, cy - orbRadius * 0.25, 2, cx, cy, orbRadius);
+      orbGrad.addColorStop(0, 'rgba(255, 75, 165, 0.85)');
+      orbGrad.addColorStop(0.65, 'rgba(130, 80, 255, 0.55)');
+      orbGrad.addColorStop(1, 'rgba(24, 214, 255, 0.9)');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbRadius, 0, Math.PI * 2);
+      ctx.fillStyle = orbGrad;
+      ctx.shadowColor = 'rgba(24, 214, 255, 0.75)';
+      ctx.shadowBlur = 14 + bassSmooth * 10;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(179, 237, 252, 0.9)';
+      ctx.stroke();
+      ctx.restore();
+
+      // Radial spectrum bars
+      var ringRadius = 46 + bassSmooth * 5;
+      var maxBarLen = 46;
+      var half = bars / 2;
+
+      for (var j = 0; j < bars; j++) {
+        // Mirror left/right symmetrically around vertical axis
+        var symIdx = j <= half ? j : bars - j;
+        var norm = 0;
+        if (hasLiveAudio) {
+          var binIdx = Math.min(self.freqData.length - 1, Math.floor((symIdx / half) * (self.freqData.length * 0.75)));
+          norm = self.freqData[binIdx] / 255;
+        } else {
+          var tWave = (ts || 0) * 0.005;
+          norm = self.state.radioPlaying
+            ? (0.2 + 0.45 * Math.abs(Math.sin(tWave + symIdx * 0.28)) * (0.6 + bassSmooth))
+            : (0.1 + 0.06 * Math.sin(tWave * 0.5 + symIdx * 0.3));
+        }
+
+        smoothBins[j] = smoothBins[j] * 0.65 + norm * 0.35;
+        var len = 5 + smoothBins[j] * maxBarLen;
+
+        // Angle 0 at top (-PI/2)
+        var angle = -Math.PI / 2 + (j / bars) * Math.PI * 2;
+        var x1 = cx + Math.cos(angle) * ringRadius;
+        var y1 = cy + Math.sin(angle) * ringRadius;
+        var x2 = cx + Math.cos(angle) * (ringRadius + len);
+        var y2 = cy + Math.sin(angle) * (ringRadius + len);
+
+        var verticalT = (Math.sin(angle) + 1) / 2; // 0 at top, 1 at bottom
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = barColor(verticalT);
+        ctx.stroke();
+      }
+
+      self.timers.vizRaf = requestAnimationFrame(draw);
+    }
+
+    this.timers.vizRaf = requestAnimationFrame(draw);
   };
 
   SynthCityViews.prototype.startRadioOnLaunch = function () {
@@ -1020,6 +1227,9 @@
     audio.src = STREAM_URL + '?t=' + Date.now();
     audio.volume = this.state.muted ? 0 : this.state.volume;
     this.updateRadioButton();
+    if (this.audioCtx && this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume().catch(function () {});
+    }
 
     var self = this;
     audio.play().catch(function () {
@@ -1050,6 +1260,9 @@
       this.state.radioPlaying = true;
       audio.src = STREAM_URL + '?t=' + Date.now();
       audio.volume = this.state.muted ? 0 : this.state.volume;
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume().catch(function () {});
+      }
       var self = this;
       audio.play().catch(function () {
         self.state.radioPlaying = false;
