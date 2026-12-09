@@ -13,39 +13,39 @@
   var DEFAULT_TICKER = 'THANK YOU FOR LISTENING TO SYNTH CITY RADIO // SUBMIT YOUR MUSIC & CITY VIEWS AT SYNTHCITYRADIO.COM // LIVE 24/7 SYNTHWAVE & RETROWAVE';
 
   var PEXELS_CURATED = [
-    { id: 'px-1', url: 'https://images.pexels.com/photos/39531609/pexels-photo-39531609/free-photo-of-vivid-abstract-3d-terrain-in-rainbow-colors.jpeg?auto=compress&w=1920', author: 'Mahmoud Ramadan', title: 'Vivid 3D Terrain' },
-    { id: 'px-2', url: 'https://images.pexels.com/photos/29764256/pexels-photo-29764256/free-photo-of-surreal-geometric-landscape-with-reflections.jpeg?auto=compress&w=1920', author: 'Steve A Johnson', title: 'Geometric Horizon Reflections' },
-    { id: 'px-3', url: 'https://images.pexels.com/photos/29506609/pexels-photo-29506609/free-photo-of-abstract-neon-light-on-dark-background.jpeg?auto=compress&w=1920', author: 'Steve A Johnson', title: 'Neon Light Composition' },
-    { id: 'px-4', url: 'https://images.pexels.com/photos/10722230/pexels-photo-10722230.jpeg?auto=compress&w=1920', author: 'Nothing Ahead', title: 'Neon Light Trails' },
-    { id: 'px-5', url: 'https://images.pexels.com/photos/26559580/pexels-photo-26559580/free-photo-of-a-purple-and-blue-abstract-background-with-shattered-glass.jpeg?auto=compress&w=1920', author: 'Pachon in Motion', title: 'Purple & Blue Refraction' },
-    { id: 'px-6', url: 'https://images.pexels.com/photos/34188137/pexels-photo-34188137/free-photo-of-vibrant-abstract-3d-wave-pattern-in-purple-and-blue.png?auto=compress&w=1920', author: 'Dzmitry Tsikhamirau', title: '3D Wave Grid' },
-    { id: 'px-7', url: 'https://images.pexels.com/photos/10194139/pexels-photo-10194139.jpeg?auto=compress&w=1920', author: 'Steve A Johnson', title: 'Digital Synth Landscape' },
-    { id: 'px-8', url: 'https://images.pexels.com/photos/8107940/pexels-photo-8107940.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Cyberpunk Cityscape' },
-    { id: 'px-9', url: 'https://images.pexels.com/photos/11794335/pexels-photo-11794335.jpeg?auto=compress&w=1920', author: 'Dmitry', title: 'Cyberpunk Neon Glow' },
-    { id: 'px-10', url: 'https://images.pexels.com/photos/8107906/pexels-photo-8107906.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Cyberpunk Night Lights' },
-    { id: 'px-11', url: 'https://images.pexels.com/photos/8107946/pexels-photo-8107946.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Shades' },
-    { id: 'px-12', url: 'https://images.pexels.com/photos/8108089/pexels-photo-8108089.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Scene' },
-    { id: 'px-13', url: 'https://images.pexels.com/photos/13567874/pexels-photo-13567874.jpeg?auto=compress&w=1920', author: 'Vika Glitter', title: 'Futuristic Neon Visor' },
-    { id: 'px-14', url: 'https://images.pexels.com/photos/8107912/pexels-photo-8107912.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Street Style' },
-    { id: 'px-15', url: 'https://images.pexels.com/photos/3231775/pexels-photo-3231775.jpeg?auto=compress&w=1920', author: 'Pexels Contributor', title: 'Crimson Neon Silhouette' }
+    { id: 'px-1', url: 'https://images.pexels.com/photos/39531609/pexels-photo-39531609/free-photo-of-vivid-abstract-3d-terrain-in-rainbow-colors.jpeg?auto=compress&w=1280', author: 'Mahmoud Ramadan', title: 'Vivid 3D Terrain' },
+    { id: 'px-2', url: 'https://images.pexels.com/photos/29764256/pexels-photo-29764256/free-photo-of-surreal-geometric-landscape-with-reflections.jpeg?auto=compress&w=1280', author: 'Steve A Johnson', title: 'Geometric Horizon Reflections' },
+    { id: 'px-3', url: 'https://images.pexels.com/photos/29506609/pexels-photo-29506609/free-photo-of-abstract-neon-light-on-dark-background.jpeg?auto=compress&w=1280', author: 'Steve A Johnson', title: 'Neon Light Composition' },
+    { id: 'px-4', url: 'https://images.pexels.com/photos/10722230/pexels-photo-10722230.jpeg?auto=compress&w=1280', author: 'Nothing Ahead', title: 'Neon Light Trails' },
+    { id: 'px-5', url: 'https://images.pexels.com/photos/26559580/pexels-photo-26559580/free-photo-of-a-purple-and-blue-abstract-background-with-shattered-glass.jpeg?auto=compress&w=1280', author: 'Pachon in Motion', title: 'Purple & Blue Refraction' },
+    { id: 'px-6', url: 'https://images.pexels.com/photos/34188137/pexels-photo-34188137/free-photo-of-vibrant-abstract-3d-wave-pattern-in-purple-and-blue.png?auto=compress&w=1280', author: 'Dzmitry Tsikhamirau', title: '3D Wave Grid' },
+    { id: 'px-7', url: 'https://images.pexels.com/photos/10194139/pexels-photo-10194139.jpeg?auto=compress&w=1280', author: 'Steve A Johnson', title: 'Digital Synth Landscape' },
+    { id: 'px-8', url: 'https://images.pexels.com/photos/8107940/pexels-photo-8107940.jpeg?auto=compress&w=1280', author: 'Mikhail Nilov', title: 'Neon Cyberpunk Cityscape' },
+    { id: 'px-9', url: 'https://images.pexels.com/photos/11794335/pexels-photo-11794335.jpeg?auto=compress&w=1280', author: 'Dmitry', title: 'Cyberpunk Neon Glow' },
+    { id: 'px-10', url: 'https://images.pexels.com/photos/8107906/pexels-photo-8107906.jpeg?auto=compress&w=1280', author: 'Mikhail Nilov', title: 'Cyberpunk Night Lights' },
+    { id: 'px-11', url: 'https://images.pexels.com/photos/8107946/pexels-photo-8107946.jpeg?auto=compress&w=1280', author: 'Mikhail Nilov', title: 'Neon Shades' },
+    { id: 'px-12', url: 'https://images.pexels.com/photos/8108089/pexels-photo-8108089.jpeg?auto=compress&w=1280', author: 'Mikhail Nilov', title: 'Neon Scene' },
+    { id: 'px-13', url: 'https://images.pexels.com/photos/13567874/pexels-photo-13567874.jpeg?auto=compress&w=1280', author: 'Vika Glitter', title: 'Futuristic Neon Visor' },
+    { id: 'px-14', url: 'https://images.pexels.com/photos/8107912/pexels-photo-8107912.jpeg?auto=compress&w=1280', author: 'Mikhail Nilov', title: 'Neon Street Style' },
+    { id: 'px-15', url: 'https://images.pexels.com/photos/3231775/pexels-photo-3231775.jpeg?auto=compress&w=1280', author: 'Pexels Contributor', title: 'Crimson Neon Silhouette' }
   ];
 
   var UNSPLASH_CURATED = [
-    { id: 'un-1', url: 'https://images.unsplash.com/photo-1706466615917-e44750d177d7?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Neeqolah Creative Works', title: 'Retrowave Setting Sun' },
-    { id: 'un-2', url: 'https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Sandro Katalina', title: 'Purple & Black Pyramid' },
-    { id: 'un-3', url: 'https://images.unsplash.com/photo-1783191250657-e5f7a17ea465?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Sam Roy', title: 'Geometric Blue & Pink Light' },
-    { id: 'un-4', url: 'https://images.unsplash.com/photo-1642516303080-431f6681f864?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Maxim Berg', title: 'Pink & Purple 3D Render' },
-    { id: 'un-5', url: 'https://images.unsplash.com/photo-1773236376131-7a37d0837bd0?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Milad Fakurian', title: 'Glowing Glass Tubes' },
-    { id: 'un-6', url: 'https://images.unsplash.com/flagged/photo-1595524288414-a7fda0a12d0c?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Alek Kalinowski', title: 'Blue Light Tunnel at Night' },
-    { id: 'un-7', url: 'https://images.unsplash.com/photo-1649195549878-dbf656afa6d1?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'David Arrowsmith', title: 'Purple Neon Sign' },
-    { id: 'un-8', url: 'https://images.unsplash.com/photo-1604315523775-74cee3df116c?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'aggy', title: 'Night Street Light' },
-    { id: 'un-9', url: 'https://images.unsplash.com/photo-1673264699019-c777a036a666?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Nameless Photos', title: 'Ocean Sunset Horizon' },
-    { id: 'un-10', url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Lorenzo Herrera', title: 'Retro Console & Joystick' },
-    { id: 'un-11', url: 'https://images.unsplash.com/photo-1628329336337-8c33a8f08ec1?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Lorenzo Herrera', title: 'Blue Synth Workstation' },
-    { id: 'un-12', url: 'https://images.unsplash.com/photo-1561964334-296856c0dce0?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Artemis Faul', title: 'Night Parking Deck' },
-    { id: 'un-13', url: 'https://images.unsplash.com/photo-1592441975227-490c8062625c?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Krzysztof Hepner', title: 'Red & Black Aesthetic' },
-    { id: 'un-14', url: 'https://images.unsplash.com/photo-1724245047328-431c55de6cb7?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Maxim Berg', title: 'Chromatic Forest' },
-    { id: 'un-15', url: 'https://images.unsplash.com/photo-1561964334-c10a1db1b6c4?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Artemis Faul', title: 'Night Building Clock' }
+    { id: 'un-1', url: 'https://images.unsplash.com/photo-1706466615917-e44750d177d7?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Neeqolah Creative Works', title: 'Retrowave Setting Sun' },
+    { id: 'un-2', url: 'https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Sandro Katalina', title: 'Purple & Black Pyramid' },
+    { id: 'un-3', url: 'https://images.unsplash.com/photo-1783191250657-e5f7a17ea465?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Sam Roy', title: 'Geometric Blue & Pink Light' },
+    { id: 'un-4', url: 'https://images.unsplash.com/photo-1642516303080-431f6681f864?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Maxim Berg', title: 'Pink & Purple 3D Render' },
+    { id: 'un-5', url: 'https://images.unsplash.com/photo-1773236376131-7a37d0837bd0?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Milad Fakurian', title: 'Glowing Glass Tubes' },
+    { id: 'un-6', url: 'https://images.unsplash.com/flagged/photo-1595524288414-a7fda0a12d0c?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Alek Kalinowski', title: 'Blue Light Tunnel at Night' },
+    { id: 'un-7', url: 'https://images.unsplash.com/photo-1649195549878-dbf656afa6d1?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'David Arrowsmith', title: 'Purple Neon Sign' },
+    { id: 'un-8', url: 'https://images.unsplash.com/photo-1604315523775-74cee3df116c?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'aggy', title: 'Night Street Light' },
+    { id: 'un-9', url: 'https://images.unsplash.com/photo-1673264699019-c777a036a666?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Nameless Photos', title: 'Ocean Sunset Horizon' },
+    { id: 'un-10', url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Lorenzo Herrera', title: 'Retro Console & Joystick' },
+    { id: 'un-11', url: 'https://images.unsplash.com/photo-1628329336337-8c33a8f08ec1?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Lorenzo Herrera', title: 'Blue Synth Workstation' },
+    { id: 'un-12', url: 'https://images.unsplash.com/photo-1561964334-296856c0dce0?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Artemis Faul', title: 'Night Parking Deck' },
+    { id: 'un-13', url: 'https://images.unsplash.com/photo-1592441975227-490c8062625c?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Krzysztof Hepner', title: 'Red & Black Aesthetic' },
+    { id: 'un-14', url: 'https://images.unsplash.com/photo-1724245047328-431c55de6cb7?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Maxim Berg', title: 'Chromatic Forest' },
+    { id: 'un-15', url: 'https://images.unsplash.com/photo-1561964334-c10a1db1b6c4?fm=jpg&q=75&w=1280&auto=format&fit=crop', author: 'Artemis Faul', title: 'Night Building Clock' }
   ];
 
   function loadSettings() {
@@ -414,7 +414,7 @@
 
     setTimeout(function () {
       ready = true;
-    }, 1000);
+    }, 2000);
 
     function onDismiss() {
       if (!ready) return;
@@ -439,8 +439,8 @@
         startY = e.clientY;
         return;
       }
-      if (Math.abs(e.clientX - startX) > 20 || Math.abs(e.clientY - startY) > 20) {
-        exitWebOS();
+      if (Math.abs(e.clientX - startX) > 45 || Math.abs(e.clientY - startY) > 45) {
+        onDismiss();
       }
     }, true);
   };
@@ -824,24 +824,34 @@
       });
 
     this.preloadCache.set(url, entry);
-    if (this.preloadCache.size > 6) {
+    if (this.preloadCache.size > 2) {
       var oldestKey = this.preloadCache.keys().next().value;
       var oldest = this.preloadCache.get(oldestKey);
       this.preloadCache.delete(oldestKey);
       if (oldest && oldest.objectUrl) {
-        setTimeout(function () {
-          try { URL.revokeObjectURL(oldest.objectUrl); } catch (e) {}
-        }, 15000);
+        try { URL.revokeObjectURL(oldest.objectUrl); } catch (e) {}
       }
     }
     return entry.promise;
+  };
+
+  SynthCityViews.prototype.resolveMediaSrc = function (photo, kind) {
+    var url = this.getMediaUrl(photo, kind);
+    if (!url) return Promise.resolve('');
+    if (photo.directUrl) return Promise.resolve(url);
+    return this.fetchMediaObjectUrl(url);
   };
 
   SynthCityViews.prototype.preloadIndex = function (idx) {
     if (!this.state.photos.length) return;
     var target = this.state.photos[(idx + this.state.photos.length) % this.state.photos.length];
     if (!target) return;
-    this.fetchMediaObjectUrl(this.getMediaUrl(target, 'cinema'));
+    if (target.directUrl) {
+      if (!this.preloadImg) this.preloadImg = new Image();
+      this.preloadImg.src = target.directUrl;
+    } else {
+      this.fetchMediaObjectUrl(this.getMediaUrl(target, 'cinema'));
+    }
   };
 
   SynthCityViews.prototype.renderSlide = function (fast) {
@@ -870,8 +880,9 @@
     var fallbackStep = 0;
     img.onerror = function () {
       fallbackStep++;
+      if (photo.directUrl) return;
       if (fallbackStep === 1) {
-        self.fetchMediaObjectUrl(self.getMediaUrl(photo, 'poster')).then(function (u) {
+        self.resolveMediaSrc(photo, 'poster').then(function (u) {
           img.src = u;
         });
       } else if (fallbackStep === 2) {
@@ -880,7 +891,7 @@
         });
       }
     };
-    this.fetchMediaObjectUrl(this.getMediaUrl(photo, 'cinema')).then(function (u) {
+    this.resolveMediaSrc(photo, 'cinema').then(function (u) {
       img.src = u;
     });
     layer.appendChild(img);
@@ -893,7 +904,7 @@
       video.loop = true;
       video.playsInline = true;
       video.autoplay = true;
-      this.fetchMediaObjectUrl(this.getMediaUrl(photo, 'clip')).then(function (u) {
+      this.resolveMediaSrc(photo, 'clip').then(function (u) {
         video.src = u;
       });
       video.addEventListener('canplay', function () {
@@ -923,8 +934,14 @@
     if (previous) {
       var cleanupMs = fast ? 900 : 4200;
       setTimeout(function () {
-        if (previous && previous.parentNode) {
-          previous.parentNode.removeChild(previous);
+        if (previous) {
+          var imgs = previous.querySelectorAll('img, video');
+          for (var i = 0; i < imgs.length; i++) {
+            try { imgs[i].removeAttribute('src'); } catch (e) {}
+          }
+          if (previous.parentNode) {
+            previous.parentNode.removeChild(previous);
+          }
         }
       }, cleanupMs);
     }
