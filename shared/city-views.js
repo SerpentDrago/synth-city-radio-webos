@@ -9,7 +9,79 @@
   var SLIDE_HOLD_MS = 12000;
   var METADATA_HOLD_MS = 2200;
   var POLL_INTERVAL_MS = 15000;
+  var SETTINGS_KEY = 'scr_city_views_settings_v1';
   var DEFAULT_TICKER = 'THANK YOU FOR LISTENING TO SYNTH CITY RADIO // SUBMIT YOUR MUSIC & CITY VIEWS AT SYNTHCITYRADIO.COM // LIVE 24/7 SYNTHWAVE & RETROWAVE';
+
+  var PEXELS_CURATED = [
+    { id: 'px-1', url: 'https://images.pexels.com/photos/39531609/pexels-photo-39531609/free-photo-of-vivid-abstract-3d-terrain-in-rainbow-colors.jpeg?auto=compress&w=1920', author: 'Mahmoud Ramadan', title: 'Vivid 3D Terrain' },
+    { id: 'px-2', url: 'https://images.pexels.com/photos/29764256/pexels-photo-29764256/free-photo-of-surreal-geometric-landscape-with-reflections.jpeg?auto=compress&w=1920', author: 'Steve A Johnson', title: 'Geometric Horizon Reflections' },
+    { id: 'px-3', url: 'https://images.pexels.com/photos/29506609/pexels-photo-29506609/free-photo-of-abstract-neon-light-on-dark-background.jpeg?auto=compress&w=1920', author: 'Steve A Johnson', title: 'Neon Light Composition' },
+    { id: 'px-4', url: 'https://images.pexels.com/photos/10722230/pexels-photo-10722230.jpeg?auto=compress&w=1920', author: 'Nothing Ahead', title: 'Neon Light Trails' },
+    { id: 'px-5', url: 'https://images.pexels.com/photos/26559580/pexels-photo-26559580/free-photo-of-a-purple-and-blue-abstract-background-with-shattered-glass.jpeg?auto=compress&w=1920', author: 'Pachon in Motion', title: 'Purple & Blue Refraction' },
+    { id: 'px-6', url: 'https://images.pexels.com/photos/34188137/pexels-photo-34188137/free-photo-of-vibrant-abstract-3d-wave-pattern-in-purple-and-blue.png?auto=compress&w=1920', author: 'Dzmitry Tsikhamirau', title: '3D Wave Grid' },
+    { id: 'px-7', url: 'https://images.pexels.com/photos/10194139/pexels-photo-10194139.jpeg?auto=compress&w=1920', author: 'Steve A Johnson', title: 'Digital Synth Landscape' },
+    { id: 'px-8', url: 'https://images.pexels.com/photos/8107940/pexels-photo-8107940.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Cyberpunk Cityscape' },
+    { id: 'px-9', url: 'https://images.pexels.com/photos/11794335/pexels-photo-11794335.jpeg?auto=compress&w=1920', author: 'Dmitry', title: 'Cyberpunk Neon Glow' },
+    { id: 'px-10', url: 'https://images.pexels.com/photos/8107906/pexels-photo-8107906.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Cyberpunk Night Lights' },
+    { id: 'px-11', url: 'https://images.pexels.com/photos/8107946/pexels-photo-8107946.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Shades' },
+    { id: 'px-12', url: 'https://images.pexels.com/photos/8108089/pexels-photo-8108089.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Scene' },
+    { id: 'px-13', url: 'https://images.pexels.com/photos/13567874/pexels-photo-13567874.jpeg?auto=compress&w=1920', author: 'Vika Glitter', title: 'Futuristic Neon Visor' },
+    { id: 'px-14', url: 'https://images.pexels.com/photos/8107912/pexels-photo-8107912.jpeg?auto=compress&w=1920', author: 'Mikhail Nilov', title: 'Neon Street Style' },
+    { id: 'px-15', url: 'https://images.pexels.com/photos/3231775/pexels-photo-3231775.jpeg?auto=compress&w=1920', author: 'Pexels Contributor', title: 'Crimson Neon Silhouette' }
+  ];
+
+  var UNSPLASH_CURATED = [
+    { id: 'un-1', url: 'https://images.unsplash.com/photo-1706466615917-e44750d177d7?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Neeqolah Creative Works', title: 'Retrowave Setting Sun' },
+    { id: 'un-2', url: 'https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Sandro Katalina', title: 'Purple & Black Pyramid' },
+    { id: 'un-3', url: 'https://images.unsplash.com/photo-1783191250657-e5f7a17ea465?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Sam Roy', title: 'Geometric Blue & Pink Light' },
+    { id: 'un-4', url: 'https://images.unsplash.com/photo-1642516303080-431f6681f864?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Maxim Berg', title: 'Pink & Purple 3D Render' },
+    { id: 'un-5', url: 'https://images.unsplash.com/photo-1773236376131-7a37d0837bd0?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Milad Fakurian', title: 'Glowing Glass Tubes' },
+    { id: 'un-6', url: 'https://images.unsplash.com/flagged/photo-1595524288414-a7fda0a12d0c?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Alek Kalinowski', title: 'Blue Light Tunnel at Night' },
+    { id: 'un-7', url: 'https://images.unsplash.com/photo-1649195549878-dbf656afa6d1?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'David Arrowsmith', title: 'Purple Neon Sign' },
+    { id: 'un-8', url: 'https://images.unsplash.com/photo-1604315523775-74cee3df116c?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'aggy', title: 'Night Street Light' },
+    { id: 'un-9', url: 'https://images.unsplash.com/photo-1673264699019-c777a036a666?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Nameless Photos', title: 'Ocean Sunset Horizon' },
+    { id: 'un-10', url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Lorenzo Herrera', title: 'Retro Console & Joystick' },
+    { id: 'un-11', url: 'https://images.unsplash.com/photo-1628329336337-8c33a8f08ec1?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Lorenzo Herrera', title: 'Blue Synth Workstation' },
+    { id: 'un-12', url: 'https://images.unsplash.com/photo-1561964334-296856c0dce0?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Artemis Faul', title: 'Night Parking Deck' },
+    { id: 'un-13', url: 'https://images.unsplash.com/photo-1592441975227-490c8062625c?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Krzysztof Hepner', title: 'Red & Black Aesthetic' },
+    { id: 'un-14', url: 'https://images.unsplash.com/photo-1724245047328-431c55de6cb7?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Maxim Berg', title: 'Chromatic Forest' },
+    { id: 'un-15', url: 'https://images.unsplash.com/photo-1561964334-c10a1db1b6c4?fm=jpg&q=80&w=1920&auto=format&fit=crop', author: 'Artemis Faul', title: 'Night Building Clock' }
+  ];
+
+  function loadSettings() {
+    var defaults = {
+      sources: { scr: true, pexels: true, unsplash: true, pixabay: false },
+      keys: { pexels: '', unsplash: '', pixabay: '' }
+    };
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return defaults;
+      var parsed = JSON.parse(raw);
+      return {
+        sources: Object.assign({}, defaults.sources, parsed.sources || {}),
+        keys: Object.assign({}, defaults.keys, parsed.keys || {})
+      };
+    } catch (e) {
+      return defaults;
+    }
+  }
+
+  function saveSettings(settings) {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (e) {}
+  }
+
+  function shuffleArray(arr) {
+    var out = arr.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
 
   function exitWebOS() {
     try {
@@ -45,8 +117,10 @@
       index: 0,
       playingSlides: true,
       scope: 'all',
-      order: this.isScreensaver ? 'random' : 'newest',
+      order: 'random',
       dockCollapsed: false,
+      settingsOpen: false,
+      settings: loadSettings(),
       radioPlaying: false,
       muted: false,
       volume: 0.85,
@@ -114,6 +188,7 @@
       var topActions = document.createElement('div');
       topActions.className = 'top-actions';
       topActions.innerHTML =
+        '<button type="button" class="glass-btn" id="btn-sources" data-focusable="true">Sources</button>' +
         '<button type="button" class="glass-btn" id="btn-toggle-dock" data-focusable="true">Hide Dock</button>' +
         '<button type="button" class="glass-btn" id="btn-exit-app" data-focusable="true">Exit</button>';
       topBar.appendChild(topActions);
@@ -163,7 +238,7 @@
         '    </div>' +
         '    <div class="toolbar-group">' +
         '      <button type="button" class="glass-btn" id="btn-scope" data-focusable="true">Scope: All frames</button>' +
-        '      <button type="button" class="glass-btn" id="btn-order" data-focusable="true">Sort: Newest</button>' +
+        '      <button type="button" class="glass-btn" id="btn-order" data-focusable="true">Sort: Random</button>' +
         '    </div>' +
         '  </div>' +
         '  <div class="radio-card">' +
@@ -189,6 +264,53 @@
         '  </div>' +
         '</div>';
       screen.appendChild(dockShell);
+
+      var settingsBackdrop = document.createElement('div');
+      settingsBackdrop.className = 'settings-backdrop hidden';
+      settingsBackdrop.id = 'settings-modal';
+      settingsBackdrop.innerHTML =
+        '<div class="settings-modal" role="dialog" aria-label="Background Sources">' +
+        '  <div class="settings-header">' +
+        '    <div>' +
+        '      <h2 class="settings-title">Background Sources</h2>' +
+        '      <p class="settings-subtitle">Toggle which photo sources appear in the slideshow</p>' +
+        '    </div>' +
+        '    <button type="button" class="glass-btn" id="btn-settings-close" data-modal-focusable="true">Close</button>' +
+        '  </div>' +
+        '  <div class="settings-list">' +
+        '    <div class="source-row">' +
+        '      <div class="source-row-top">' +
+        '        <div class="source-info"><span class="source-name">Synth City Radio</span><span class="source-desc">Official SCR City Frames community views</span></div>' +
+        '        <button type="button" class="glass-btn" id="toggle-src-scr" data-modal-focusable="true">ON</button>' +
+        '      </div>' +
+        '    </div>' +
+        '    <div class="source-row">' +
+        '      <div class="source-row-top">' +
+        '        <div class="source-info"><span class="source-name">Pexels (Synthwave)</span><span class="source-desc">Built-in synthwave pack + optional API key for live search</span></div>' +
+        '        <button type="button" class="glass-btn" id="toggle-src-pexels" data-modal-focusable="true">ON</button>' +
+        '      </div>' +
+        '      <input type="text" class="source-key-input" id="key-pexels" placeholder="Optional Pexels API Key (leave blank for built-in pack)" data-modal-focusable="true" />' +
+        '    </div>' +
+        '    <div class="source-row">' +
+        '      <div class="source-row-top">' +
+        '        <div class="source-info"><span class="source-name">Unsplash (Synthwave)</span><span class="source-desc">Built-in synthwave pack + optional Access Key for live search</span></div>' +
+        '        <button type="button" class="glass-btn" id="toggle-src-unsplash" data-modal-focusable="true">ON</button>' +
+        '      </div>' +
+        '      <input type="text" class="source-key-input" id="key-unsplash" placeholder="Optional Unsplash Access Key (leave blank for built-in pack)" data-modal-focusable="true" />' +
+        '    </div>' +
+        '    <div class="source-row">' +
+        '      <div class="source-row-top">' +
+        '        <div class="source-info"><span class="source-name">Pixabay (Synthwave)</span><span class="source-desc">Live Pixabay synthwave search (requires free Pixabay API key)</span></div>' +
+        '        <button type="button" class="glass-btn" id="toggle-src-pixabay" data-modal-focusable="true">OFF</button>' +
+        '      </div>' +
+        '      <input type="text" class="source-key-input" id="key-pixabay" placeholder="Pixabay API Key (pixabay.com/api/docs)" data-modal-focusable="true" />' +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="settings-footer">' +
+        '    <button type="button" class="glass-btn primary" id="btn-settings-save" data-modal-focusable="true">Save &amp; Apply</button>' +
+        '  </div>' +
+        '</div>';
+      screen.appendChild(settingsBackdrop);
     }
 
     var toast = document.createElement('div');
@@ -211,9 +333,20 @@
       ssArt: document.getElementById('ss-art'),
       ssTitle: document.getElementById('ss-title'),
       ssArtist: document.getElementById('ss-artist'),
+      btnSources: document.getElementById('btn-sources'),
       btnToggleDock: document.getElementById('btn-toggle-dock'),
       btnDockHandle: document.getElementById('btn-dock-handle'),
       btnExit: document.getElementById('btn-exit-app'),
+      settingsModal: document.getElementById('settings-modal'),
+      btnSettingsClose: document.getElementById('btn-settings-close'),
+      btnSettingsSave: document.getElementById('btn-settings-save'),
+      toggleScr: document.getElementById('toggle-src-scr'),
+      togglePexels: document.getElementById('toggle-src-pexels'),
+      toggleUnsplash: document.getElementById('toggle-src-unsplash'),
+      togglePixabay: document.getElementById('toggle-src-pixabay'),
+      keyPexels: document.getElementById('key-pexels'),
+      keyUnsplash: document.getElementById('key-unsplash'),
+      keyPixabay: document.getElementById('key-pixabay'),
       btnSlideToggle: document.getElementById('btn-slide-toggle'),
       btnPrev: document.getElementById('btn-prev'),
       btnNext: document.getElementById('btn-next'),
@@ -248,6 +381,13 @@
 
     var self = this;
 
+    this.els.btnSources.addEventListener('click', function () { self.openSettings(); });
+    this.els.btnSettingsClose.addEventListener('click', function () { self.closeSettings(); });
+    this.els.btnSettingsSave.addEventListener('click', function () { self.saveAndApplySettings(); });
+    this.els.toggleScr.addEventListener('click', function () { self.toggleDraftSource('scr'); });
+    this.els.togglePexels.addEventListener('click', function () { self.toggleDraftSource('pexels'); });
+    this.els.toggleUnsplash.addEventListener('click', function () { self.toggleDraftSource('unsplash'); });
+    this.els.togglePixabay.addEventListener('click', function () { self.toggleDraftSource('pixabay'); });
     this.els.btnToggleDock.addEventListener('click', function () { self.toggleDock(); });
     this.els.btnDockHandle.addEventListener('click', function () { self.toggleDock(); });
     this.els.btnExit.addEventListener('click', function () { exitWebOS(); });
@@ -312,9 +452,8 @@
   };
 
   SynthCityViews.prototype.moveFocus = function (dir) {
-    var focusables = Array.prototype.slice.call(
-      document.querySelectorAll('[data-focusable="true"]')
-    );
+    var selector = this.state.settingsOpen ? '[data-modal-focusable="true"]' : '[data-focusable="true"]';
+    var focusables = Array.prototype.slice.call(document.querySelectorAll(selector));
     if (!focusables.length) return;
     var active = document.activeElement;
     var idx = focusables.indexOf(active);
@@ -326,12 +465,77 @@
     focusables[nextIdx].focus();
   };
 
+  SynthCityViews.prototype.openSettings = function () {
+    if (!this.els.settingsModal) return;
+    this.draftSettings = JSON.parse(JSON.stringify(this.state.settings));
+    this.renderSettingsUI();
+    this.state.settingsOpen = true;
+    this.els.settingsModal.classList.remove('hidden');
+    if (this.els.toggleScr) this.els.toggleScr.focus();
+  };
+
+  SynthCityViews.prototype.closeSettings = function () {
+    if (!this.els.settingsModal) return;
+    this.state.settingsOpen = false;
+    this.els.settingsModal.classList.add('hidden');
+    if (this.els.btnSources) this.els.btnSources.focus();
+  };
+
+  SynthCityViews.prototype.toggleDraftSource = function (key) {
+    if (!this.draftSettings) return;
+    this.draftSettings.sources[key] = !this.draftSettings.sources[key];
+    this.renderSettingsUI();
+  };
+
+  SynthCityViews.prototype.renderSettingsUI = function () {
+    if (!this.draftSettings) return;
+    var s = this.draftSettings.sources;
+    var map = [
+      [this.els.toggleScr, s.scr],
+      [this.els.togglePexels, s.pexels],
+      [this.els.toggleUnsplash, s.unsplash],
+      [this.els.togglePixabay, s.pixabay]
+    ];
+    map.forEach(function (pair) {
+      var btn = pair[0];
+      var on = Boolean(pair[1]);
+      if (!btn) return;
+      btn.textContent = on ? 'ON' : 'OFF';
+      btn.classList.toggle('toggle-on', on);
+    });
+    if (this.els.keyPexels) this.els.keyPexels.value = this.draftSettings.keys.pexels || '';
+    if (this.els.keyUnsplash) this.els.keyUnsplash.value = this.draftSettings.keys.unsplash || '';
+    if (this.els.keyPixabay) this.els.keyPixabay.value = this.draftSettings.keys.pixabay || '';
+  };
+
+  SynthCityViews.prototype.saveAndApplySettings = function () {
+    if (!this.draftSettings) return;
+    this.draftSettings.keys.pexels = (this.els.keyPexels && this.els.keyPexels.value.trim()) || '';
+    this.draftSettings.keys.unsplash = (this.els.keyUnsplash && this.els.keyUnsplash.value.trim()) || '';
+    this.draftSettings.keys.pixabay = (this.els.keyPixabay && this.els.keyPixabay.value.trim()) || '';
+
+    var s = this.draftSettings.sources;
+    if (!s.scr && !s.pexels && !s.unsplash && !s.pixabay) {
+      this.showToast('Enable at least one background source.');
+      return;
+    }
+    this.state.settings = this.draftSettings;
+    saveSettings(this.state.settings);
+    this.closeSettings();
+    this.fetchFrames(true);
+    this.showToast('Background sources updated');
+  };
+
   SynthCityViews.prototype.handleKeyDown = function (e) {
     var code = e.keyCode || e.which;
 
     // webOS Back (461) or Escape (27)
     if (code === 461 || code === 27) {
       e.preventDefault();
+      if (this.state.settingsOpen) {
+        this.closeSettings();
+        return;
+      }
       if (!this.state.dockCollapsed) {
         this.toggleDock(true);
         this.showToast('Dock hidden. Press Back again to exit.');
@@ -343,6 +547,25 @@
           this.state.lastBackPress = now;
           this.showToast('Press Back again to exit');
         }
+      }
+      return;
+    }
+
+    if (this.state.settingsOpen) {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (code === 38) { e.preventDefault(); this.moveFocus(-1); }
+        else if (code === 40) { e.preventDefault(); this.moveFocus(1); }
+        return;
+      }
+      if (code === 37 || code === 38) {
+        e.preventDefault();
+        this.moveFocus(-1);
+      } else if (code === 39 || code === 40) {
+        e.preventDefault();
+        this.moveFocus(1);
+      } else if (code === 13 && document.activeElement && typeof document.activeElement.click === 'function') {
+        e.preventDefault();
+        document.activeElement.click();
       }
       return;
     }
@@ -424,33 +647,145 @@
 
   SynthCityViews.prototype.fetchFrames = function (resetIndex) {
     var self = this;
-    var url =
-      BASE_URL +
-      '/api/studio/city-map?cinema=1&scope=' +
-      encodeURIComponent(this.state.scope) +
-      '&order=' +
-      encodeURIComponent(this.state.order) +
-      '&page=0&seed=' +
-      encodeURIComponent(this.state.seed);
+    var cfg = this.state.settings || loadSettings();
+    var sources = cfg.sources || { scr: true, pexels: true, unsplash: true, pixabay: false };
+    var keys = cfg.keys || {};
+    var tasks = [];
 
-    fetch(url)
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        var list = (data && Array.isArray(data.photos)) ? data.photos : [];
-        if (!list.length) {
-          self.showToast('No city frames available for this filter.');
+    if (sources.scr) {
+      var scrUrl =
+        BASE_URL +
+        '/api/studio/city-map?cinema=1&scope=' +
+        encodeURIComponent(this.state.scope) +
+        '&order=' +
+        encodeURIComponent(this.state.order) +
+        '&page=0&seed=' +
+        encodeURIComponent(this.state.seed);
+      tasks.push(
+        fetch(scrUrl)
+          .then(function (r) { return r.ok ? r.json() : { photos: [] }; })
+          .then(function (d) { return (d && Array.isArray(d.photos)) ? d.photos : []; })
+          .catch(function () { return []; })
+      );
+    }
+
+    if (sources.pexels) {
+      if (keys.pexels) {
+        tasks.push(
+          fetch('https://api.pexels.com/v1/search?query=synthwave&orientation=landscape&per_page=30', {
+            headers: { Authorization: keys.pexels }
+          })
+            .then(function (r) { return r.ok ? r.json() : { photos: [] }; })
+            .then(function (d) {
+              return (d.photos || []).map(function (p) {
+                return {
+                  id: 'px-' + p.id,
+                  directUrl: (p.src && (p.src.large2x || p.src.original)) || '',
+                  mediaType: 'image',
+                  country: 'PEXELS / SYNTHWAVE',
+                  city: p.alt || 'Synthwave View',
+                  nickname: p.photographer || 'Pexels',
+                  caption: 'Curated from Pexels'
+                };
+              });
+            })
+            .catch(function () { return []; })
+        );
+      } else {
+        tasks.push(Promise.resolve(PEXELS_CURATED.map(function (p) {
+          return {
+            id: p.id,
+            directUrl: p.url,
+            mediaType: 'image',
+            country: 'PEXELS / SYNTHWAVE',
+            city: p.title,
+            nickname: p.author,
+            caption: 'Pexels Synthwave Collection'
+          };
+        })));
+      }
+    }
+
+    if (sources.unsplash) {
+      if (keys.unsplash) {
+        tasks.push(
+          fetch('https://api.unsplash.com/search/photos?query=synthwave&orientation=landscape&per_page=30', {
+            headers: { Authorization: 'Client-ID ' + keys.unsplash }
+          })
+            .then(function (r) { return r.ok ? r.json() : { results: [] }; })
+            .then(function (d) {
+              return (d.results || []).map(function (p) {
+                return {
+                  id: 'un-' + p.id,
+                  directUrl: (p.urls && (p.urls.full || p.urls.regular)) || '',
+                  mediaType: 'image',
+                  country: 'UNSPLASH / SYNTHWAVE',
+                  city: p.alt_description || 'Synthwave View',
+                  nickname: (p.user && p.user.name) || 'Unsplash',
+                  caption: 'Curated from Unsplash'
+                };
+              });
+            })
+            .catch(function () { return []; })
+        );
+      } else {
+        tasks.push(Promise.resolve(UNSPLASH_CURATED.map(function (p) {
+          return {
+            id: p.id,
+            directUrl: p.url,
+            mediaType: 'image',
+            country: 'UNSPLASH / SYNTHWAVE',
+            city: p.title,
+            nickname: p.author,
+            caption: 'Unsplash Synthwave Collection'
+          };
+        })));
+      }
+    }
+
+    if (sources.pixabay && keys.pixabay) {
+      tasks.push(
+        fetch('https://pixabay.com/api/?key=' + encodeURIComponent(keys.pixabay) + '&q=synthwave&image_type=photo&orientation=horizontal&per_page=30')
+          .then(function (r) { return r.ok ? r.json() : { hits: [] }; })
+          .then(function (d) {
+            return (d.hits || []).map(function (p) {
+              return {
+                id: 'pb-' + p.id,
+                directUrl: p.largeImageURL || p.webformatURL || '',
+                mediaType: 'image',
+                country: 'PIXABAY / SYNTHWAVE',
+                city: (p.tags || 'Synthwave').split(',')[0],
+                nickname: p.user || 'Pixabay',
+                caption: 'Curated from Pixabay'
+              };
+            });
+          })
+          .catch(function () { return []; })
+      );
+    }
+
+    Promise.all(tasks)
+      .then(function (groups) {
+        var combined = [];
+        groups.forEach(function (g) {
+          if (Array.isArray(g)) combined = combined.concat(g);
+        });
+        if (!combined.length) {
+          self.showToast('No backgrounds found. Check Sources settings.');
           return;
         }
-        self.state.photos = list;
+        if (self.state.order === 'random') {
+          combined = shuffleArray(combined);
+        } else if (self.state.order === 'oldest') {
+          combined = combined.slice().reverse();
+        }
+        self.state.photos = combined;
         if (resetIndex) self.state.index = 0;
         self.renderSlide(false);
         self.scheduleNextSlide();
       })
       .catch(function () {
-        self.showToast('Retrying connection to Synth City Radio...');
+        self.showToast('Retrying connection to background sources...');
         setTimeout(function () {
           self.fetchFrames(resetIndex);
         }, 6000);
@@ -458,7 +793,9 @@
   };
 
   SynthCityViews.prototype.getMediaUrl = function (photo, kind) {
-    if (!photo || !photo.media_id) return '';
+    if (!photo) return '';
+    if (photo.directUrl) return photo.directUrl;
+    if (!photo.media_id) return '';
     if (kind === 'clip') return BASE_URL + '/api/studio/media/' + photo.media_id + '?view=clip&auto=1';
     if (kind === 'poster') return BASE_URL + '/api/studio/media/' + photo.media_id + '?poster=1';
     return BASE_URL + '/api/studio/media/' + photo.media_id + '?view=cinema';
