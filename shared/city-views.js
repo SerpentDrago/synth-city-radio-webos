@@ -76,6 +76,7 @@
     this.bindEvents();
     this.fetchFrames(true);
     this.startNowPlaying();
+    this.startRadioOnLaunch();
 
     if (!this.isScreensaver) {
       this.fetchBannerFeed();
@@ -269,6 +270,7 @@
     var ready = false;
     var startX = null;
     var startY = null;
+    var self = this;
 
     setTimeout(function () {
       ready = true;
@@ -276,6 +278,13 @@
 
     function onDismiss() {
       if (!ready) return;
+      if (self.audio) {
+        try {
+          self.audio.pause();
+          self.audio.removeAttribute('src');
+          self.audio.load();
+        } catch (e) {}
+      }
       exitWebOS();
     }
 
@@ -455,17 +464,47 @@
     return BASE_URL + '/api/studio/media/' + photo.media_id + '?view=cinema';
   };
 
+  SynthCityViews.prototype.fetchMediaObjectUrl = function (url) {
+    if (!url) return Promise.reject(new Error('empty url'));
+    var cached = this.preloadCache.get(url);
+    if (cached) return cached.promise;
+
+    var self = this;
+    var entry = { objectUrl: null, promise: null };
+    entry.promise = fetch(url)
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.blob();
+      })
+      .then(function (blob) {
+        var objUrl = URL.createObjectURL(blob);
+        entry.objectUrl = objUrl;
+        return objUrl;
+      })
+      .catch(function () {
+        self.preloadCache.delete(url);
+        return url;
+      });
+
+    this.preloadCache.set(url, entry);
+    if (this.preloadCache.size > 6) {
+      var oldestKey = this.preloadCache.keys().next().value;
+      var oldest = this.preloadCache.get(oldestKey);
+      this.preloadCache.delete(oldestKey);
+      if (oldest && oldest.objectUrl) {
+        setTimeout(function () {
+          try { URL.revokeObjectURL(oldest.objectUrl); } catch (e) {}
+        }, 15000);
+      }
+    }
+    return entry.promise;
+  };
+
   SynthCityViews.prototype.preloadIndex = function (idx) {
     if (!this.state.photos.length) return;
     var target = this.state.photos[(idx + this.state.photos.length) % this.state.photos.length];
-    if (!target || this.preloadCache.has(target.media_id)) return;
-    var img = new Image();
-    img.src = this.getMediaUrl(target, 'cinema');
-    this.preloadCache.set(target.media_id, img);
-    if (this.preloadCache.size > 6) {
-      var firstKey = this.preloadCache.keys().next().value;
-      this.preloadCache.delete(firstKey);
-    }
+    if (!target) return;
+    this.fetchMediaObjectUrl(this.getMediaUrl(target, 'cinema'));
   };
 
   SynthCityViews.prototype.renderSlide = function (fast) {
@@ -495,12 +534,18 @@
     img.onerror = function () {
       fallbackStep++;
       if (fallbackStep === 1) {
-        img.src = self.getMediaUrl(photo, 'poster');
+        self.fetchMediaObjectUrl(self.getMediaUrl(photo, 'poster')).then(function (u) {
+          img.src = u;
+        });
       } else if (fallbackStep === 2) {
-        img.src = BASE_URL + '/api/studio/media/' + photo.media_id;
+        self.fetchMediaObjectUrl(BASE_URL + '/api/studio/media/' + photo.media_id).then(function (u) {
+          img.src = u;
+        });
       }
     };
-    img.src = this.getMediaUrl(photo, 'cinema');
+    this.fetchMediaObjectUrl(this.getMediaUrl(photo, 'cinema')).then(function (u) {
+      img.src = u;
+    });
     layer.appendChild(img);
 
     if (photo.mediaType === 'video') {
@@ -511,7 +556,9 @@
       video.loop = true;
       video.playsInline = true;
       video.autoplay = true;
-      video.src = this.getMediaUrl(photo, 'clip');
+      this.fetchMediaObjectUrl(this.getMediaUrl(photo, 'clip')).then(function (u) {
+        video.src = u;
+      });
       video.addEventListener('canplay', function () {
         video.classList.add('ready');
         video.play().catch(function () {});
@@ -613,8 +660,32 @@
     return audio;
   };
 
+  SynthCityViews.prototype.startRadioOnLaunch = function () {
+    var audio = this.ensureAudio();
+    this.state.radioPlaying = true;
+    audio.src = STREAM_URL + '?t=' + Date.now();
+    audio.volume = this.state.muted ? 0 : this.state.volume;
+    this.updateRadioButton();
+
+    var self = this;
+    audio.play().catch(function () {
+      self.state.radioPlaying = false;
+      self.updateRadioButton();
+      if (!self.isScreensaver) {
+        var resumeOnGesture = function () {
+          global.removeEventListener('keydown', resumeOnGesture, true);
+          global.removeEventListener('click', resumeOnGesture, true);
+          if (!self.state.radioPlaying) {
+            self.toggleRadio();
+          }
+        };
+        global.addEventListener('keydown', resumeOnGesture, true);
+        global.addEventListener('click', resumeOnGesture, true);
+      }
+    });
+  };
+
   SynthCityViews.prototype.toggleRadio = function () {
-    if (this.isScreensaver) return;
     var audio = this.ensureAudio();
     if (this.state.radioPlaying) {
       this.state.radioPlaying = false;
