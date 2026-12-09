@@ -461,7 +461,7 @@
     var startX = null;
     var startY = null;
     var self = this;
-    var SETTINGS_KEYS = [123, 403, 404, 405, 406, 457, 1001, 18, 82, 93];
+    var SETTINGS_KEYS = [13, 123, 403, 404, 405, 406, 457, 1001, 18, 82, 93];
 
     setTimeout(function () {
       ready = true;
