@@ -166,6 +166,8 @@
       this.fetchBannerFeed();
       this.startTicker();
       this.focusFirstControl();
+      this.preventScreensaver();
+      this.startIdleDimWatcher();
     } else {
       this.bindScreensaverExit();
     }
@@ -254,7 +256,6 @@
         '      <button type="button" class="glass-btn icon-only" id="btn-next" data-focusable="true" aria-label="Next">' + createSvgIcon('next') + '</button>' +
         '    </div>' +
         '    <div class="toolbar-group">' +
-        '      <button type="button" class="glass-btn" id="btn-scope" data-focusable="true">Scope: All frames</button>' +
         '      <button type="button" class="glass-btn" id="btn-order" data-focusable="true">Sort: Random</button>' +
         '    </div>' +
         '  </div>' +
@@ -342,6 +343,10 @@
       screen.appendChild(settingsBackdrop);
     }
 
+    var dimOverlay = document.createElement('div');
+    dimOverlay.className = 'idle-dim-overlay';
+    screen.appendChild(dimOverlay);
+
     var toast = document.createElement('div');
     toast.className = 'status-toast';
     toast.id = 'status-toast';
@@ -383,7 +388,6 @@
       btnPrev: document.getElementById('btn-prev'),
       btnNext: document.getElementById('btn-next'),
       frameCounter: document.getElementById('frame-counter'),
-      btnScope: document.getElementById('btn-scope'),
       btnOrder: document.getElementById('btn-order'),
       radioArt: document.getElementById('radio-art'),
       radioTitle: document.getElementById('radio-title'),
@@ -428,7 +432,6 @@
     this.els.btnSlideToggle.addEventListener('click', function () { self.toggleSlideshow(); });
     this.els.btnPrev.addEventListener('click', function () { self.stepSlide(-1, true); });
     this.els.btnNext.addEventListener('click', function () { self.stepSlide(1, true); });
-    this.els.btnScope.addEventListener('click', function () { self.cycleScope(); });
     this.els.btnOrder.addEventListener('click', function () { self.cycleOrder(); });
     this.els.btnRadioToggle.addEventListener('click', function () { self.toggleRadio(); });
     this.els.btnMute.addEventListener('click', function () { self.toggleMute(); });
@@ -687,10 +690,72 @@
     this.scheduleNextSlide();
   };
 
-  SynthCityViews.prototype.cycleScope = function () {
-    this.state.scope = this.state.scope === 'all' ? 'selection' : 'all';
-    this.els.btnScope.textContent = 'Scope: ' + (this.state.scope === 'all' ? 'All frames' : 'SCR Selection');
-    this.fetchFrames(true);
+  SynthCityViews.prototype.preventScreensaver = function () {
+    try {
+      if (global.webOSSystem) {
+        if (typeof global.webOSSystem.setWindowProperty === 'function') {
+          global.webOSSystem.setWindowProperty('keepScreenOn', true);
+        }
+        if (typeof global.webOSSystem.keepAlive === 'function') {
+          global.webOSSystem.keepAlive(true);
+        }
+      }
+    } catch (e) {}
+
+    var self = this;
+    function requestWakeLock() {
+      try {
+        if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+          navigator.wakeLock.request('screen').then(function (sentinel) {
+            self.wakeLock = sentinel;
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    requestWakeLock();
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+  };
+
+  SynthCityViews.prototype.startIdleDimWatcher = function () {
+    var IDLE_DIM_MS = 5 * 60 * 1000;
+    var self = this;
+    var lastX = null;
+    var lastY = null;
+
+    function resetDim() {
+      if (self.els.screen) {
+        self.els.screen.classList.remove('idle-dimmed');
+      }
+      clearTimeout(self.timers.idleDim);
+      self.timers.idleDim = setTimeout(function () {
+        if (self.els.screen) {
+          self.els.screen.classList.add('idle-dimmed');
+        }
+      }, IDLE_DIM_MS);
+    }
+
+    global.addEventListener('keydown', resetDim, true);
+    global.addEventListener('mousedown', resetDim, true);
+    global.addEventListener('touchstart', resetDim, true);
+    global.addEventListener('mousemove', function (e) {
+      if (lastX === null) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
+      if (Math.abs(e.clientX - lastX) > 20 || Math.abs(e.clientY - lastY) > 20) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        resetDim();
+      }
+    }, true);
+
+    resetDim();
   };
 
   SynthCityViews.prototype.cycleOrder = function () {
