@@ -348,6 +348,17 @@
         '        <button type="button" class="glass-btn" id="toggle-visualizer" data-modal-focusable="true">Neon Orb</button>' +
         '      </div>' +
         '    </div>' +
+        '    <div class="source-row">' +
+        '      <div class="source-row-top">' +
+        '        <div class="source-info"><span class="source-name">Radio Volume</span><span class="source-desc">Adjust live stream volume and mute</span></div>' +
+        '        <div class="toolbar-group">' +
+        '          <button type="button" class="glass-btn icon-only" id="settings-btn-mute" data-modal-focusable="true" aria-label="Mute">' + createSvgIcon('volOn') + '</button>' +
+        '          <button type="button" class="glass-btn icon-only" id="settings-vol-down" data-modal-focusable="true" aria-label="Volume down">-</button>' +
+        '          <span class="volume-label" id="settings-vol-label">85%</span>' +
+        '          <button type="button" class="glass-btn icon-only" id="settings-vol-up" data-modal-focusable="true" aria-label="Volume up">+</button>' +
+        '        </div>' +
+        '      </div>' +
+        '    </div>' +
         '  </div>' +
         '  <div class="settings-footer">' +
         '    <button type="button" class="glass-btn primary" id="btn-settings-save" data-modal-focusable="true">Save &amp; Apply</button>' +
@@ -395,6 +406,10 @@
       keyPixabay: document.getElementById('key-pixabay'),
       btnInterval: document.getElementById('btn-interval'),
       toggleVisualizer: document.getElementById('toggle-visualizer'),
+      settingsBtnMute: document.getElementById('settings-btn-mute'),
+      settingsVolDown: document.getElementById('settings-vol-down'),
+      settingsVolUp: document.getElementById('settings-vol-up'),
+      settingsVolLabel: document.getElementById('settings-vol-label'),
       vizCanvas: vizCanvas,
       btnSlideToggle: document.getElementById('btn-slide-toggle'),
       btnPrev: document.getElementById('btn-prev'),
@@ -435,6 +450,9 @@
     this.els.togglePixabay.addEventListener('click', function () { self.toggleDraftSource('pixabay'); });
     this.els.btnInterval.addEventListener('click', function () { self.cycleDraftInterval(); });
     this.els.toggleVisualizer.addEventListener('click', function () { self.toggleDraftVisualizer(); });
+    this.els.settingsBtnMute.addEventListener('click', function () { self.toggleMute(); });
+    this.els.settingsVolDown.addEventListener('click', function () { self.adjustVolume(-0.1); });
+    this.els.settingsVolUp.addEventListener('click', function () { self.adjustVolume(0.1); });
 
     if (this.isScreensaver) return;
 
@@ -533,6 +551,7 @@
     if (!this.els.settingsModal) return;
     this.draftSettings = JSON.parse(JSON.stringify(this.state.settings));
     this.renderSettingsUI();
+    this.syncVolumeUI();
     this.state.settingsOpen = true;
     this.els.settingsModal.classList.remove('hidden');
     if (this.els.toggleScr) this.els.toggleScr.focus();
@@ -542,7 +561,13 @@
     if (!this.els.settingsModal) return;
     this.state.settingsOpen = false;
     this.els.settingsModal.classList.add('hidden');
-    if (this.els.btnSources) this.els.btnSources.focus();
+    if (this.isScreensaver) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    } else if (this.els.btnSources) {
+      this.els.btnSources.focus();
+    }
   };
 
   SynthCityViews.prototype.toggleDraftSource = function (key) {
@@ -607,6 +632,8 @@
       this.showToast('Enable at least one background source.');
       return;
     }
+    this.draftSettings.volume = this.state.volume;
+    this.draftSettings.muted = this.state.muted;
     this.state.settings = this.draftSettings;
     saveSettings(this.state.settings);
     this.closeSettings();
@@ -1515,12 +1542,12 @@
   };
 
   SynthCityViews.prototype.syncVolumeUI = function () {
-    if (this.els.btnMute) {
-      this.els.btnMute.innerHTML = createSvgIcon((this.state.muted || this.state.volume === 0) ? 'volMute' : 'volOn');
-    }
-    if (this.els.volLabel) {
-      this.els.volLabel.textContent = this.state.muted ? 'MUTE' : Math.round(this.state.volume * 100) + '%';
-    }
+    var icon = createSvgIcon((this.state.muted || this.state.volume === 0) ? 'volMute' : 'volOn');
+    var label = this.state.muted ? 'MUTE' : Math.round(this.state.volume * 100) + '%';
+    if (this.els.btnMute) this.els.btnMute.innerHTML = icon;
+    if (this.els.volLabel) this.els.volLabel.textContent = label;
+    if (this.els.settingsBtnMute) this.els.settingsBtnMute.innerHTML = icon;
+    if (this.els.settingsVolLabel) this.els.settingsVolLabel.textContent = label;
   };
 
   SynthCityViews.prototype.toggleMute = function () {
